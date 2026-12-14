@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 hanami117 -->
+<component type="desktop-application">
+  <id>io.github.hanami117.hasami</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Hasami</name>
+  <summary>Cut clips, make GIFs and convert videos</summary>
+  <developer id="io.github.hanami117">
+    <name>hanami117</name>
+  </developer>
+
+  <description>
+    <p>
+      Hasami cuts the part of a video you want to share and makes a file that fits where it goes:
+      a small WebM, an MP4 with a custom size limit,
+      or a GIF. It also converts whole videos, one or hundreds, to the same targets.
+    </p>
+    <ul>
+      <li>One workspace: your videos, the preview, a timeline with thumbnails, the waveform and scene cuts</li>
+      <li>Press G to make a clip of the scene under the playhead</li>
+      <li>Size targets that know the platforms: Web, Discord, Telegram, the 4chan boards, Archive HEVC and AV1, GIF and APNG</li>
+      <li>An export review that shows every clip, its size and its warnings before anything renders</li>
+      <li>Per clip: speed, volume, fades, crop, turn, output size, burned-in subtitles and a soundtrack</li>
+      <li>Sequences with transitions, grids of clips side by side, and panoramas from camera pans</li>
+      <li>Links from any site yt-dlp supports, and hsm, a command line for batch conversions</li>
+      <li>Hardware encoding with NVIDIA NVENC on Linux and VideoToolbox on a Mac</li>
+    </ul>
+    <p>
+      Hasami follows the ideas of WebmGenerator by dfaker, as a new app written from scratch. It
+      never adds DRM circumvention: DRM-protected video is not supported.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.hanami117.hasami.desktop</launchable>
+  <provides>
+    <binary>hasami</binary>
+    <binary>hsm</binary>
+    <mediatype>application/x-hasami-project</mediatype>
+  </provides>
+
+  <url type="homepage">https://github.com/hanami117/hasami</url>
+  <url type="bugtracker">https://github.com/hanami117/hasami/issues</url>
+  <url type="vcs-browser">https://github.com/hanami117/hasami</url>
+  <url type="contribute">https://github.com/hanami117/hasami/blob/main/CONTRIBUTING.md</url>
+  <url type="donation">https://ko-fi.com/hanami117</url>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>AudioVideoEditing</category>
+  </categories>
+  <keywords>
+    <keyword>clip</keyword>
+    <keyword>cut</keyword>
+    <keyword>trim</keyword>
+    <keyword>webm</keyword>
+    <keyword>gif</keyword>
+    <keyword>convert</keyword>
+    <keyword>ffmpeg</keyword>
+    <keyword>discord</keyword>
+    <keyword>4chan</keyword>
+  </keywords>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#ffccbc</color>
+    <color type="primary" scheme_preference="dark">#3a1f17</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The workspace: your videos, the preview, the timeline with clips and the clip inspector</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/hero.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Check presets, size estimates and warnings before rendering</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/export-review.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Arrange a sequence with transitions and a looping soundtrack</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/sequence.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>The Library: every video you added, fast with hundreds of them</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/library.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preview a grid and trim each cell on its own timeline</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/grid-editor.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Stitch a camera pan into a single PNG</caption>
+      <image>https://raw.githubusercontent.com/hanami117/hasami/main/docs/screenshots/panorama.webp</image>
+    </screenshot>
+  </screenshots>
+
+  <requires>
+    <display_length compare="ge">1000</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-14" type="development">
+      <description>
+        <p>Preview of the first release for Linux x86_64 and macOS on Apple silicon.</p>
+      </description>
+    </release>
+  </releases>
+</component>

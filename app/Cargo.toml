@@ -1,0 +1,36 @@
+[package]
+name = "hasami"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+edition.workspace = true
+description = "Hasami: make clips, WebMs and GIFs from any video, and convert whole videos (GPU app)"
+
+[dependencies]
+rune.workspace = true
+hasami-core.workspace = true
+hasami-media.workspace = true
+hasami-ctl.workspace = true
+serde_json = "1"
+
+# The macOS menu bar's AppKit side (`menu_bar_mac`): the objc2 0.6 stack Rune already builds.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSDictionary", "NSObject"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder"] }
+
+# Wayland drops (`dnd`): a wl_data_device on winit's own connection. The same crates and
+# versions winit already builds. The FileChooser portal (`pick`): zbus's blocking API, the
+# zbus version Rune's accessibility already builds. The global menu (`global_menu`): the
+# appmenu protocol (wayland-protocols-plasma) and x11rb, both already built by winit.
+[target.'cfg(target_os = "linux")'.dependencies]
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }
+x11rb = "0.13"
+libloading.workspace = true
+zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] }

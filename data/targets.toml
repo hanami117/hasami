@@ -1,0 +1,420 @@
+# Hasami's built-in targets (export presets). A user file in `~/.config/hasami/targets/*.toml`
+# with the same format adds targets; one with the same `id` replaces a built-in.
+#
+# Fields of each [[target]]:
+#   id            stable key, e.g. "discord-free"
+#   name          platform or preset name shown on the card
+#   variant       the line under the name: tier and limit ("{limit}" becomes the size limit,
+#                 "{sound}" "sound" or "no sound", "{length}" the length limit: "5 min")
+#   group         "share" | "4chan" | "small" | "keep" | "animated" (the order of the groups;
+#                 the old "chat", "imageboard", "file" still read as share, 4chan, keep)
+#   badge         short letters for the badge ("D", "4c") or an icon name ("@film", "@bolt", "@loop")
+#   color         badge colour, "#rrggbb"
+#   verified      "YYYY-MM" when the limits were last checked against the platform, else "unverified"
+#   max_bytes     hard size limit in bytes, 0 = none (quality/CRF mode)
+#   max_duration  seconds, 0 = none
+#   max_dim       cap on the longer side in pixels, 0 = none
+#   max_fps       0 = none
+#   audio         "required" | "optional" | "forbidden"
+#   encoder       "vp9" | "vp9_10bit" | "x264" | "h264_nvenc" | "x265" | "hevc_nvenc" | "svtav1" |
+#                 "aom" | "av1_nvenc" | "vp8" | "gif" | "apng" | "copy" (HEVC goes in MP4 with the
+#                 hvc1 tag; AV1 in WebM or MP4; "copy" is a lossless cut into MKV or MP4)
+#   container     "webm" | "mp4" | "gif" | "apng" | "mkv"
+#   formats       other formats the platform takes, picked in the app: ["x264"]. A format is
+#                 an encoder, or "encoder:container" when not its usual one ("svtav1:mp4")
+#   more_formats  formats that work but are rarely right (shown under "More"): ["vp8"]
+#   web           true = made to play in every browser; checked with ffprobe after export
+#   x264_preset   x264 preset ("slow" when unset); nvenc_preset: NVENC preset ("p6" when unset)
+#   archive       true = the Archive recipe (quality levels, Animation, Pad to 16:9, NVENC rates,
+#                 all-GPU path); the two Archive targets have it
+#   board         a 4chan board ("tv"): the limits follow its live settings (see below)
+#   audio_bitrate kb/s (0 when audio is forbidden)
+#   audio_channels 1 or 2
+#   crf           the quality used without a size limit, and the quality ceiling with one
+#                 (a sized export never spends more bits than this CRF needs)
+#   notes         one or two plain lines for the UI
+#
+# Limits are facts that change: re-check every `verified` stamp before each release.
+#
+# 4chan: the limits are per board, from https://a.4cdn.org/boards.json (max_filesize,
+# max_webm_filesize, max_webm_duration, webm_audio; sizes in bytes, 4194304 = 4 MiB). The app
+# fetches that list once a day and overrides the values here (core/src/fourchan.rs); these are
+# the offline fallback, read from the list on 2026-12-04:
+#   all other boards (/tv/…)  4 MiB · 120 s · no sound
+#   /gif/                     4 MiB · 300 s · sound
+#   /wsg/                     6 MiB · 400 s · sound
+#   /b/, /bant/ (one preset)   2 MiB · 120 s · no sound
+# Every board preset is WebM VP9 (+ Opus where sound is allowed) by default, or MP4: 4chan
+# takes MP4 only as H.264 + AAC, under the same limits. VP8 stays as a "More" format.
+
+schema = 1
+
+[[target]]
+id = "web"
+name = "Web"
+variant = "MP4 · plays everywhere"
+group = "share"
+badge = "@film"
+color = "#8fb8ff"
+verified = "2026-12"
+web = true
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "x264"
+container = "mp4"
+formats = ["h264_nvenc"]
+x264_preset = "medium"
+nvenc_preset = "p5"
+audio_bitrate = 192
+audio_channels = 2
+crf = 20
+notes = "H.264 8-bit with AAC, BT.709, fast start: plays in every browser, Chromium and Brave on Linux too, and on every phone. HDR is tone mapped."
+
+[[target]]
+id = "discord-free"
+name = "Discord"
+variant = "10 MB · free"
+group = "share"
+badge = "D"
+color = "#7983f5"
+verified = "unverified"
+max_bytes = 10000000      # 10 MB: the safe value. News reports say 20 MB since August 2026; not confirmed on Discord's own pages
+max_duration = 0
+max_dim = 1920
+max_fps = 60
+audio = "optional"
+encoder = "x264"
+container = "mp4"
+more_formats = ["h264_nvenc", "x265", "hevc_nvenc", "svtav1:mp4"]
+audio_bitrate = 128
+audio_channels = 2
+crf = 21
+notes = "MP4 plays inline on desktop and phones."
+
+[[target]]
+id = "discord-nitro"
+name = "Discord Nitro"
+variant = "500 MB"
+group = "share"
+badge = "D"
+color = "#7983f5"
+verified = "2026-12"
+max_bytes = 500000000     # decimal to stay safe
+max_duration = 0
+max_dim = 0
+max_fps = 60
+audio = "optional"
+encoder = "x264"
+container = "mp4"
+more_formats = ["h264_nvenc", "x265", "hevc_nvenc", "svtav1:mp4"]
+audio_bitrate = 160
+audio_channels = 2
+crf = 20
+notes = "Short clips stay small: the size is only a cap."
+
+[[target]]
+id = "telegram"
+name = "Telegram"
+variant = "up to 2 GB"
+group = "share"
+badge = "T"
+color = "#2aabee"
+verified = "2026-12"
+max_bytes = 2000000000    # 2 GB for everyone (4 GB with Premium); decimal to stay safe
+max_duration = 0
+max_dim = 1920
+max_fps = 60
+audio = "optional"
+encoder = "x264"
+container = "mp4"
+more_formats = ["x265", "svtav1:mp4"]
+audio_bitrate = 128
+audio_channels = 2
+crf = 23
+notes = "Good quality at a small size: the 2 GB limit is only a cap."
+
+[[target]]
+id = "4chan-tv"
+name = "4chan"
+variant = "most boards · {limit} · {sound}"
+group = "4chan"
+badge = "4c"
+color = "#789922"
+verified = "2026-12"
+board = "tv"
+max_bytes = 4194304       # 4 MiB
+max_duration = 120
+max_dim = 2048
+max_fps = 0
+audio = "forbidden"
+encoder = "vp9"
+container = "webm"
+formats = ["x264"]
+more_formats = ["vp8"]
+audio_bitrate = 0
+audio_channels = 1
+crf = 31
+notes = "Safe on every board without its own preset (/tv/, /a/, /v/…): no sound, up to 120 s."
+
+[[target]]
+id = "4chan-gif"
+name = "4chan /gif/"
+variant = "{limit} · {sound} · {length}"
+group = "4chan"
+badge = "4c"
+color = "#789922"
+verified = "2026-12"
+board = "gif"
+max_bytes = 4194304       # 4 MiB
+max_duration = 300
+max_dim = 2048
+max_fps = 0
+audio = "optional"
+encoder = "vp9"
+container = "webm"
+formats = ["x264"]
+more_formats = ["vp8"]
+audio_bitrate = 64
+audio_channels = 1
+crf = 31
+notes = "With sound, for /gif/. Up to 300 s."
+
+[[target]]
+id = "4chan-wsg"
+name = "4chan /wsg/"
+variant = "{limit} · {sound}"
+group = "4chan"
+badge = "4c"
+color = "#789922"
+verified = "2026-12"
+board = "wsg"
+max_bytes = 6291456       # 6 MiB
+max_duration = 400
+max_dim = 2048
+max_fps = 0
+audio = "optional"
+encoder = "vp9"
+container = "webm"
+formats = ["x264"]
+more_formats = ["vp8"]
+audio_bitrate = 64
+audio_channels = 2
+crf = 31
+notes = "With sound, for /wsg/. Up to 400 s."
+
+[[target]]
+id = "4chan-b"
+name = "4chan /b/ and /bant/"
+variant = "{limit} · {sound}"
+group = "4chan"
+badge = "4c"
+color = "#789922"
+verified = "2026-12"
+board = "b"
+max_bytes = 2097152       # 2 MiB
+max_duration = 120
+max_dim = 2048
+max_fps = 0
+audio = "forbidden"
+encoder = "vp9"
+container = "webm"
+formats = ["x264"]
+more_formats = ["vp8"]
+audio_bitrate = 0
+audio_channels = 1
+crf = 31
+notes = "No sound and half the size of the other boards, for /b/ and /bant/ (the same limits). Up to 120 s."
+
+[[target]]
+id = "webm-small"
+name = "WebM 3 MB"
+variant = "VP9"
+group = "small"
+badge = "@bolt"
+color = "#7fc8a9"
+verified = "2026-12"
+max_bytes = 3000000
+max_duration = 0
+max_dim = 1280
+max_fps = 0
+audio = "optional"
+encoder = "vp9"
+container = "webm"
+more_formats = ["vp9_10bit", "svtav1", "vp8"]
+audio_bitrate = 64
+audio_channels = 2
+crf = 34
+notes = "A small VP9 + Opus file for anywhere that takes WebM."
+
+[[target]]
+id = "av1-10mb"
+name = "AV1 10 MB"
+variant = "MP4 · AV1"
+group = "small"
+badge = "@bolt"
+color = "#5ec8d8"
+verified = "2026-12"
+max_bytes = 10000000
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "svtav1"
+container = "mp4"
+formats = ["svtav1"]
+more_formats = ["av1_nvenc:mp4", "av1_nvenc"]
+audio_bitrate = 96
+audio_channels = 2
+crf = 34
+notes = "A small AV1 file under 10 MB (as Discord's free limit): the best picture for the bytes. Needs a recent browser, phone or player."
+
+[[target]]
+id = "hevc-small"
+name = "HEVC (smaller MP4)"
+variant = "half of H.264 · not for Discord"
+group = "small"
+badge = "@bolt"
+color = "#c58af9"
+verified = "2026-12"
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "x265"
+container = "mp4"
+more_formats = ["hevc_nvenc"]
+audio_bitrate = 128
+audio_channels = 2
+crf = 26
+notes = "About half the size of H.264 at the same picture. For phones, Safari and players; Discord and browser embeds won't play it inline."
+
+[[target]]
+id = "mp4-best"
+name = "High quality MP4"
+variant = "H.264 · large"
+group = "keep"
+badge = "@film"
+color = "#e8a87c"
+verified = "2026-12"
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "x264"
+container = "mp4"
+more_formats = ["h264_nvenc", "x265", "hevc_nvenc", "svtav1:mp4"]
+audio_bitrate = 192
+audio_channels = 2
+crf = 18
+notes = "H.264 at CRF 18: looks like the source. Large files."
+
+[[target]]
+id = "archive-hevc"
+name = "Archive · HEVC"
+variant = "quality you pick"
+group = "keep"
+badge = "@film"
+color = "#e0a15e"
+verified = "2026-12"
+archive = true
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "x265"
+container = "mp4"
+formats = ["hevc_nvenc"]
+audio_bitrate = 160
+audio_channels = 2
+crf = 26
+notes = "Keeps the picture for good: x265 at a quality you pick, or the graphics card for speed. Tagged hvc1 so Apple's players take it."
+
+[[target]]
+id = "archive-av1"
+name = "Archive · AV1"
+variant = "quality you pick"
+group = "keep"
+badge = "@film"
+color = "#5ec8d8"
+verified = "2026-12"
+archive = true
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "svtav1"
+container = "mp4"
+formats = ["svtav1", "av1_nvenc:mp4"]
+more_formats = ["av1_nvenc", "aom:mp4", "aom"]
+audio_bitrate = 160
+audio_channels = 2
+crf = 30
+notes = "Keeps the picture for good in AV1: SVT-AV1 at a quality you pick, or the graphics card for speed. Smaller than HEVC at the same look; needs a recent player."
+
+[[target]]
+id = "lossless-cut"
+name = "Original (no re-encode)"
+variant = "exact streams · cuts on keyframes"
+group = "keep"
+badge = "@film"
+color = "#b8c0cc"
+verified = "2026-12"
+max_bytes = 0
+max_duration = 0
+max_dim = 0
+max_fps = 0
+audio = "optional"
+encoder = "copy"
+container = "mkv"
+formats = ["copy:mp4"]
+audio_bitrate = 128
+audio_channels = 2
+crf = 0
+notes = "Copies the picture and sound as they are, in a moment. Cuts snap to the keyframe at or before the in point. No crop, turn, speed or burned subtitles."
+
+[[target]]
+id = "gif-hq"
+name = "GIF"
+variant = "480 px"
+group = "animated"
+badge = "@loop"
+color = "#f2c14e"
+verified = "2026-12"
+max_bytes = 0
+max_duration = 0
+max_dim = 480
+max_fps = 15
+audio = "forbidden"
+encoder = "gif"
+container = "gif"
+audio_bitrate = 0
+audio_channels = 1
+crf = 0
+notes = "An animated GIF with its own palette. No sound; keep it short."
+
+[[target]]
+id = "apng"
+name = "APNG"
+variant = "480 px"
+group = "animated"
+badge = "@loop"
+color = "#9fd3c7"
+verified = "2026-12"
+max_bytes = 0
+max_duration = 0
+max_dim = 480
+max_fps = 15
+audio = "forbidden"
+encoder = "apng"
+container = "apng"
+audio_bitrate = 0
+audio_channels = 1
+crf = 0
+notes = "An animated PNG: exact colours and transparency-ready, but big files and no sound. Keep it short."

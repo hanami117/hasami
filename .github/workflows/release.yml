@@ -1,0 +1,339 @@
+# Release (docs/RELEASING.md has the whole procedure).
+#
+# 1. Push a signed annotated tag v<version>[-<build>] on main. This workflow then runs `check`
+#    (the tag matches Cargo.toml + BUILD, CHANGELOG and AppStream have the version, tests pass),
+#    `linux` (source tarball, notes.md, latest.json, the bundled programs' sources, and the
+#    AppImage built from that tarball in ubuntu:22.04), `draft` (a DRAFT release with those
+#    files) and `pkg` (the AUR PKGBUILDs + .SRCINFO filled in from the uploaded files, as an
+#    artifact to review).
+# 2. On the Mac: packaging/macos/release.sh <tag> builds the DMG from the tag and adds it (and the
+#    complete SHA256SUMS) to the draft. There is no macOS job here on purpose: macOS runners cost
+#    ten times as much, and the DMG is signed ad hoc on the Mac anyway.
+# 3. Run this workflow by hand with action=publish and the tag: it checks that the draft has every
+#    file, publishes it, marks it Latest (which moves releases/latest/download/latest.json, the
+#    update notice's address) and checks the stable links. Then action=aur checks both AUR packages
+#    and runs a dry run (see docs/RELEASING.md).
+#
+# action=appimage-dry-run builds the AppImage from the branch it runs on and keeps it as an
+# artifact: nothing is tagged, released or pushed (a Linux job only).
+#
+# Never rebuild a file after its sha256 is pinned (the AUR pins the tarball and the AppImage):
+# delete the draft and the tag and start again instead (`draft` refuses an existing release).
+# Pins: actions by commit SHA; appimagetool, the AppImage runtime and FFmpeg by sha256
+# (packaging/tools.env); the Arch image by digest.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [appimage-dry-run, publish, aur]
+        default: appimage-dry-run
+      tag:
+        description: The release tag (publish, aur), e.g. v0.1.0
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}-${{ inputs.action || 'tag' }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REPO: hanami117/hasami
+
+jobs:
+  # 1. The tag matches the sources and is annotated and on main; the tests pass.
+  check:
+    if: github.event_name == 'push' || inputs.action == 'appimage-dry-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+      release: ${{ steps.v.outputs.release }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - id: v
+        run: |
+          version=$(sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          build=$(tr -d '[:space:]' < BUILD)
+          [[ $build =~ ^[1-9][0-9]*$ ]] || { echo "::error::BUILD is not a number: $build"; exit 1; }
+          if [ "$build" = 1 ]; then release=$version; else release=$version-$build; fi
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no [$version] section"; exit 1; }
+          grep -q "<release version=\"$version\"" packaging/io.github.hanami117.hasami.metainfo.xml || { echo "::error::the metainfo has no release $version"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            git fetch -f origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+            [ "v$release" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME != v$release (Cargo.toml + BUILD)"; exit 1; }
+            [ "$(git cat-file -t "$GITHUB_REF_NAME")" = tag ] || { echo "::error::$GITHUB_REF_NAME is not an annotated tag"; exit 1; }
+            [ "$(git rev-parse "$GITHUB_REF_NAME^{commit}")" = "$GITHUB_SHA" ] || { echo "::error::the tag moved during the run"; exit 1; }
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+          fi
+          prerelease=false; [[ $version == *-* ]] && prerelease=true
+          { echo "version=$version"; echo "build=$build"; echo "release=$release"; echo "prerelease=$prerelease"; } >> "$GITHUB_OUTPUT"
+          echo "Release $release (version $version, build $build, prerelease $prerelease)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build tools and the shipped FFmpeg (the tests run against it)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends pkg-config libxkbcommon-dev libwayland-dev libmpv2 mesa-vulkan-drivers
+          . packaging/tools.env
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ff.tar.xz" "https://github.com/BtbN/FFmpeg-Builds/releases/download/$BTBN_TAG/$BTBN_FILE"
+          echo "$BTBN_SHA256  $RUNNER_TEMP/ff.tar.xz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/ffmpeg" && tar -xJf "$RUNNER_TEMP/ff.tar.xz" -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
+          echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/ffmpeg/lib" >> "$GITHUB_ENV"
+          rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+        env: { TMPDIR: '${{ runner.temp }}', HASAMI_OFFLINE: '1' }
+      - name: THIRD_PARTY_NOTICES.md is up to date
+        run: |
+          python3 -I scripts/third-party-notices.py | diff -u THIRD_PARTY_NOTICES.md - || {
+            echo "::error::THIRD_PARTY_NOTICES.md is stale: python3 -I scripts/third-party-notices.py > THIRD_PARTY_NOTICES.md"; exit 1; }
+
+  # 2. Source tarball, notes, latest.json, the bundled sources, and the AppImage from the tarball.
+  linux:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      R: ${{ needs.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Tarball, notes.md, latest.json, bundled sources
+        if: github.event_name == 'push'
+        run: |
+          git fetch -f origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          packaging/release.sh --linux
+      - name: AppImage (docker, ubuntu:22.04)
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            packaging/appimage/container.sh "target/release-$R/hasami-$R.tar.gz"
+          else
+            packaging/appimage/container.sh
+          fi
+      - name: Collect
+        run: |
+          d=$RUNNER_TEMP/linux; mkdir "$d"
+          cp target/appimage/Hasami-*-x86_64.AppImage target/appimage/Hasami-*-x86_64.AppImage.sha256 \
+             target/appimage/Hasami-x86_64.AppImage target/appimage/Hasami-x86_64.AppImage.sha256 "$d/"
+          [ -f target/appimage/Hasami-x86_64.AppImage.zsync ] && cp target/appimage/Hasami-x86_64.AppImage.zsync "$d/"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            r=target/release-$R
+            cp "$r/hasami-$R.tar.gz" "$r/hasami-$R.tar.gz.sha256" "$r/hasami-$R-bundled-sources.tar" \
+               "$r/hasami-$R-bundled-sources.tar.sha256" "$r/notes.md" "$r/latest.json" "$d/"
+          fi
+          cd "$d"; sha256sum -c ./*.sha256
+          ls -l >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: ${{ runner.temp }}/linux/
+          if-no-files-found: error
+          retention-days: 7
+
+  # 3. The draft release with the Linux files; the Mac adds the DMG (packaging/macos/release.sh).
+  draft:
+    needs: [check, linux]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ needs.check.outputs.release }}
+      V: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: linux, path: '${{ runner.temp }}/linux' }
+      - name: SHA256SUMS of the Linux files (the Mac's release.sh replaces it with the full one)
+        run: |
+          cd "$RUNNER_TEMP/linux"
+          sha256sum -c ./*.sha256
+          cat "hasami-$R.tar.gz.sha256" "hasami-$R-bundled-sources.tar.sha256" "Hasami-$R-x86_64.AppImage.sha256" Hasami-x86_64.AppImage.sha256 > SHA256SUMS
+      - name: Create the draft (never over an existing release)
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::a release $GITHUB_REF_NAME already exists. Never re-upload pinned files: delete the draft and the tag, then start again."
+            exit 1
+          fi
+          title="Hasami $V"; [ "$R" = "$V" ] || title="Hasami $V (build ${R##*-})"
+          pre=(); [ "$PRERELEASE" = true ] && pre=(--prerelease)
+          cd "$RUNNER_TEMP/linux"
+          files=(); for f in *; do [ "$f" = notes.md ] || files+=("$f"); done
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag "${pre[@]}" \
+            --title "$title" --notes-file notes.md "${files[@]}"
+      - name: GitHub's digests = the local files
+        run: |
+          cd "$RUNNER_TEMP/linux"
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | (.digest | sub("^sha256:"; "")) + "  " + .name' | sort -k2 > "$RUNNER_TEMP/remote"
+          for f in *; do [ "$f" = notes.md ] && continue; printf '%s  %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"; done | sort -k2 > "$RUNNER_TEMP/local"
+          diff "$RUNNER_TEMP/local" "$RUNNER_TEMP/remote"
+          { echo "Draft ready. Next, on the Mac: packaging/macos/release.sh $GITHUB_REF_NAME"; echo '```'; cat "$RUNNER_TEMP/remote"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # 4. The AUR PKGBUILDs + .SRCINFO from the uploaded files' sha256 (an artifact to review).
+  pkg:
+    needs: [check, draft]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: archlinux:base-devel@sha256:fa2d4ce3310ddd90a4208e5168be8ad367da5129af1245f38fd2d803bcbe3239
+    env:
+      R: ${{ needs.check.outputs.release }}
+      V: ${{ needs.check.outputs.version }}
+      B: ${{ needs.check.outputs.build }}
+    steps:
+      - run: pacman -Syu --noconfirm --needed git namcap
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: linux, path: .ci/linux }
+      - name: Fill in the PKGBUILDs
+        run: |
+          git config --global --add safe.directory "$PWD"
+          useradd -m b
+          [[ $V != *-* ]] || { echo "::warning::prerelease $V: no AUR packages"; exit 0; }
+          tar_sha=$(cut -d' ' -f1 ".ci/linux/hasami-$R.tar.gz.sha256")
+          app_sha=$(cut -d' ' -f1 ".ci/linux/Hasami-$R-x86_64.AppImage.sha256")
+          out=$GITHUB_WORKSPACE/.ci/aur; mkdir "$out"
+          for p in hasami hasami-bin; do
+            src=packaging/aur; sha=$tar_sha
+            [ $p = hasami-bin ] && { src=packaging/aur-bin; sha=$app_sha; }
+            # pkgrel: 1 for a new version; one more than the AUR's for a rebuild of the same version.
+            rel=1; cur=
+            if git clone -q --depth 1 "https://aur.archlinux.org/$p.git" "$RUNNER_TEMP/cur-$p" 2>/dev/null && [ -f "$RUNNER_TEMP/cur-$p/PKGBUILD" ]; then
+              cur=$RUNNER_TEMP/cur-$p/PKGBUILD
+              aver=$(sed -n 's/^pkgver=//p' "$cur"); abuild=$(sed -n 's/^_build=//p' "$cur"); arel=$(sed -n 's/^pkgrel=//p' "$cur")
+              asha=$(sed -n "s/^sha256sums=('\(.*\)')/\1/p" "$cur")
+              if [ "$aver" = "$V" ] && [ "$abuild" = "$B" ]; then
+                [ "$asha" = "$sha" ] || { echo "::error::$p $V build $B is already on the AUR with another sha256"; exit 1; }
+                rel=$arel
+              elif [ "$aver" = "$V" ]; then rel=$((arel + 1)); fi
+            fi
+            sed -i -e "s/^pkgver=.*/pkgver=$V/" -e "s/^_build=.*/_build=$B/" -e "s/^pkgrel=.*/pkgrel=$rel/" \
+                   -e "s/^sha256sums=(.*)/sha256sums=('$sha')/" "$src/PKGBUILD"
+            grep -q "^sha256sums=('$sha')$" "$src/PKGBUILD" || { echo "::error::sha256 not written in $src/PKGBUILD"; exit 1; }
+            chown -R b "$src"
+            su b -c "cd '$src' && makepkg --printsrcinfo > .SRCINFO"
+            namcap "$src/PKGBUILD" || true
+            mkdir "$out/$p"; cp "$src/PKGBUILD" "$src/.SRCINFO" "$out/$p/"
+            { echo "### $p $V-$rel"; echo '```diff'; [ -n "$cur" ] && diff -u "$cur" "$src/PKGBUILD" || cat "$src/PKGBUILD"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aur
+          path: .ci/aur/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # 5. By hand (action=publish): the draft is complete → public → Latest → the stable links work.
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: The draft has every file, and they match SHA256SUMS
+        run: |
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]] || { echo "::error::tag '$TAG' doesn't look like v0.1.0 or v0.1.0-2"; exit 1; }
+          R=${TAG#v}
+          cd "$RUNNER_TEMP"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,assets > rel.json
+          [ "$(jq .isDraft rel.json)" = true ] || { echo "::error::$TAG is not a draft"; exit 1; }
+          jq -r '.assets[].name' rel.json | sort > names
+          for f in "hasami-$R.tar.gz" "hasami-$R-bundled-sources.tar" "Hasami-$R-x86_64.AppImage" Hasami-x86_64.AppImage \
+                   "Hasami-$R.dmg" Hasami-macOS.dmg SHA256SUMS latest.json; do
+            grep -qxF "$f" names || { echo "::error::the draft has no $f (the DMG comes from packaging/macos/release.sh)"; exit 1; }
+          done
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -D sums
+          jq -r '.assets[] | select(.name|test("\\.(dmg|tar\\.gz|tar|AppImage)$")) | (.digest|sub("^sha256:";"")) + "  " + .name' rel.json | sort -k2 > remote
+          sort -k2 sums/SHA256SUMS | diff - remote
+      - name: Publish and mark Latest
+        run: gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: The stable links lead to this release (only once the repository is public)
+        if: github.repository == env.REPO
+        run: |
+          vis=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)
+          [ "$vis" = public ] || { echo "::warning::the repository is $vis: the update notice and the stable links work only once it is public"; exit 0; }
+          for f in latest.json Hasami-x86_64.AppImage Hasami-macOS.dmg; do
+            ok=
+            for _ in $(seq 1 12); do
+              loc=$(curl -s -o /dev/null -w '%{redirect_url}' "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f" || true)
+              case $loc in */releases/download/$TAG/$f) ok=1; break ;; esac
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::$f: releases/latest leads to '$loc'"; exit 1; }
+            echo "ok $f -> $loc"
+          done
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" | jq -e ".version == \"${TAG#v}\" or (.version + \"-\" + (.build|tostring)) == \"${TAG#v}\""
+
+  # 6. After publication, check both Arch packages against the release artifacts.
+  aur:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'aur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    container: archlinux:base-devel@sha256:fa2d4ce3310ddd90a4208e5168be8ad367da5129af1245f38fd2d803bcbe3239
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      PUSH_FLAGS: ${{ vars.AUR_PUSH == 'true' && '' || '--dry-run' }}
+    steps:
+      - run: pacman -Syu --noconfirm --needed git openssh github-cli
+      - name: The PKGBUILDs from the tag's pkg run
+        run: |
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]] || { echo "::error::bad tag '$TAG'"; exit 1; }
+          run=$(gh run list -R "$GITHUB_REPOSITORY" -w release --branch "$TAG" --event push --status success --json databaseId --jq '.[0].databaseId')
+          [ -n "$run" ] || { echo "::error::no successful release run for $TAG"; exit 1; }
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n aur -D .ci/aur
+          ls -la .ci/aur/*
+      - name: Check the sources against the published files
+        run: |
+          useradd -m b
+          for p in hasami hasami-bin; do
+            d=/home/b/$p; install -d -o b "$d"; install -o b -m644 ".ci/aur/$p/PKGBUILD" "$d/"
+            su b -c "cd '$d' && makepkg --verifysource"
+          done
+      - name: Push hasami, then hasami-bin
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+          AUR_KNOWN_HOSTS: ${{ secrets.AUR_KNOWN_HOSTS }}
+        run: |
+          [ -n "$AUR_SSH_KEY" ] && [ -n "$AUR_KNOWN_HOSTS" ] || { echo "::error::AUR secrets missing (environment release)"; exit 1; }
+          ssh_dir="$HOME/.ssh"; install -d -m700 "$ssh_dir"
+          printf '%s\n' "$AUR_SSH_KEY" > "$ssh_dir/aur"; chmod 600 "$ssh_dir/aur"
+          printf '%s\n' "$AUR_KNOWN_HOSTS" > "$ssh_dir/known_hosts"; chmod 600 "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/aur -o UserKnownHostsFile=$ssh_dir/known_hosts -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          for p in hasami hasami-bin; do
+            git clone -q "ssh://aur@aur.archlinux.org/$p.git" "$RUNNER_TEMP/$p"
+            cp ".ci/aur/$p/PKGBUILD" ".ci/aur/$p/.SRCINFO" "$RUNNER_TEMP/$p/"
+            (
+              cd "$RUNNER_TEMP/$p"
+              git add PKGBUILD .SRCINFO
+              if git diff --cached --quiet; then echo "$p: nothing to do"; exit 0; fi
+              rel=$(sed -n 's/^\tpkgrel = //p' .SRCINFO); ver=$(sed -n 's/^\tpkgver = //p' .SRCINFO)
+              git -c user.name=hanami117 -c user.email=140802113+hanami117@users.noreply.github.com commit -q -m "$p $ver-$rel"
+              git show --stat HEAD
+              git push $PUSH_FLAGS origin HEAD:master
+            )
+          done
+      - if: always()
+        run: rm -f "$HOME/.ssh/aur" "$HOME/.ssh/known_hosts"

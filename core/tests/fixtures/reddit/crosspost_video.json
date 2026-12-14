@@ -1,0 +1,14 @@
+[{"kind":"Listing","data":{"children":[{"kind":"t3","data":{
+  "id":"1xpost1","title":"The crosspost's own title","domain":"v.redd.it","is_video":false,
+  "url":"https://v.redd.it/parentvid001","url_overridden_by_dest":"/r/elsewhere/comments/1paren1/the_parent/",
+  "secure_media":null,
+  "crosspost_parent_list":[{
+    "id":"1paren1","title":"The parent","domain":"v.redd.it","is_video":true,
+    "url":"https://v.redd.it/parentvid001","url_overridden_by_dest":"https://v.redd.it/parentvid001",
+    "secure_media":{"reddit_video":{
+      "fallback_url":"https://v.redd.it/parentvid001/DASH_720.mp4",
+      "dash_url":"https://v.redd.it/parentvid001/DASHPlaylist.mpd?a=1&amp;v=1",
+      "hls_url":"https://v.redd.it/parentvid001/HLSPlaylist.m3u8?a=1&amp;v=1",
+      "width":1280,"height":720,"duration":31}}
+  }]
+}}]}},{"kind":"Listing","data":{"children":[]}}]

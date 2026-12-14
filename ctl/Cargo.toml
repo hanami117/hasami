@@ -1,0 +1,21 @@
+[package]
+name = "hasami-ctl"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+edition.workspace = true
+description = "hsm: control Hasami from a terminal, and convert files without the app"
+
+[[bin]]
+name = "hsm"
+path = "src/bin/hsm.rs"
+
+[dependencies]
+hasami-core.workspace = true
+hasami-media.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

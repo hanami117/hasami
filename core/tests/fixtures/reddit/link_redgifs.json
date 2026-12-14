@@ -1,0 +1,8 @@
+[{"kind":"Listing","data":{"children":[{"kind":"t3","data":{
+  "id":"1link01","title":"A link post to redgifs &amp; more","domain":"redgifs.com","is_video":false,"over_18":true,
+  "url":"https://www.redgifs.com/watch/examplemadeupclip",
+  "url_overridden_by_dest":"https://www.redgifs.com/watch/examplemadeupclip",
+  "secure_media":{"type":"redgifs.com","oembed":{"provider_name":"RedGIFs","thumbnail_url":"https://media.redgifs.com/ExampleMadeUpClip-mobile.jpg"}},
+  "preview":{"images":[{"source":{"url":"https://external-preview.redd.it/madeup.jpg?auto=webp&amp;s=made","width":640,"height":1138}}],
+    "reddit_video_preview":{"fallback_url":"https://v.redd.it/previewid0001/DASH_480.mp4","dash_url":"https://v.redd.it/previewid0001/DASHPlaylist.mpd?a=1&amp;v=1","hls_url":"https://v.redd.it/previewid0001/HLSPlaylist.m3u8?a=1&amp;v=1","height":480,"width":270,"duration":12,"is_gif":true}}
+}}]}},{"kind":"Listing","data":{"children":[]}}]

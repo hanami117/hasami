@@ -1,0 +1,6 @@
+[{"kind":"Listing","data":{"children":[{"kind":"t3","data":{
+  "id":"1image1","title":"A gif, 100% made up","domain":"i.redd.it","is_video":false,
+  "url":"https://i.redd.it/madeupgif01.gif","url_overridden_by_dest":"https://i.redd.it/madeupgif01.gif",
+  "preview":{"images":[{"source":{"url":"https://preview.redd.it/madeupgif01.gif?format=png8&s=made","width":498,"height":280},
+    "variants":{"mp4":{"source":{"url":"https://preview.redd.it/madeupgif01.gif?format=mp4&s=made","width":498,"height":280}}}}]}
+}}]}},{"kind":"Listing","data":{"children":[]}}]

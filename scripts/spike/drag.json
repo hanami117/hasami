@@ -1,0 +1,4 @@
+{"events": [
+  {"t": 0.2, "type": "drag", "key": "scrub", "dx": 400, "dy": 0, "dur": 0.8},
+  {"t": 1.6, "type": "mark", "name": "end"}
+]}

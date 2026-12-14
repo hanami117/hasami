@@ -1,0 +1,19 @@
+[package]
+name = "hasami-media"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish.workspace = true
+edition.workspace = true
+description = "Hasami's media layer: the libmpv preview (software render) and ffmpeg frames, thumbnails and waveforms"
+
+[dependencies]
+hasami-core.workspace = true
+# libmpv is loaded at run time (dlopen), so a missing libmpv is a screen, not a crash.
+libloading.workspace = true
+
+[[example]]
+name = "bench"

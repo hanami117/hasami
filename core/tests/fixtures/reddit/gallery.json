@@ -1,0 +1,11 @@
+[{"kind":"Listing","data":{"children":[{"kind":"t3","data":{
+  "id":"1galle1","title":"A mixed gallery","domain":"reddit.com","is_gallery":true,"is_video":false,
+  "url":"https://www.reddit.com/gallery/1galle1","url_overridden_by_dest":"https://www.reddit.com/gallery/1galle1",
+  "gallery_data":{"items":[{"media_id":"stillimage1","id":1},{"media_id":"galleryvid01","id":2},{"media_id":"galleryanim1","id":3},{"media_id":"brokenitem01","id":4}]},
+  "media_metadata":{
+    "galleryanim1":{"status":"valid","e":"AnimatedImage","m":"image/gif","s":{"x":400,"y":300,"gif":"https://i.redd.it/galleryanim1.gif","mp4":"https://preview.redd.it/galleryanim1.gif?format=mp4&amp;s=made"}},
+    "stillimage1":{"status":"valid","e":"Image","m":"image/jpg","s":{"x":800,"y":600,"u":"https://preview.redd.it/stillimage1.jpg?s=made"}},
+    "brokenitem01":{"status":"failed"},
+    "galleryvid01":{"status":"valid","e":"RedditVideo","x":720,"y":1280,"dashUrl":"https://v.redd.it/galleryvid01/DASHPlaylist.mpd?a=1","hlsUrl":"https://v.redd.it/galleryvid01/HLSPlaylist.m3u8?a=1"}
+  }
+}}]}},{"kind":"Listing","data":{"children":[]}}]

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Hasami: a little crab holding up a video clip. Shrimp orange #ff7043 (the app accent),
+       cream clip, warm charcoal tile.
+       The right half mirrors the left. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2523"/>
+      <stop offset="1" stop-color="#191514"/>
+    </linearGradient>
+    <g id="half" fill="#ff7043" stroke="#ff7043" stroke-linecap="round">
+      <!-- arm, from the shell up to the claw -->
+      <path d="M340 690 C276 680 280 620 290 556" fill="none" stroke-width="56"/>
+      <!-- eye stalk -->
+      <path d="M450 640 V530" stroke-width="30"/>
+      <circle cx="450" cy="526" r="30" stroke="none"/>
+      <!-- legs -->
+      <path d="M316 744 L246 770 M316 794 L246 835" stroke-width="36"/>
+    </g>
+    <!-- claw: a round pincer whose notch holds the card's lower corner -->
+    <path id="claw" fill="#ff7043" transform="translate(244 491) rotate(42) scale(1.3)"
+          d="M-62 30 C-72 -30 -52 -84 -14 -96 C-8 -64 -4 -44 0 -32 C8 -46 22 -72 42 -86 C68 -62 74 0 54 44 C32 86 -40 86 -62 30 Z"/>
+  </defs>
+  <rect x="54" y="54" width="916" height="916" rx="224" fill="url(#bg)" stroke="#3a3330" stroke-width="12"/>
+  <use href="#half"/>
+  <use href="#half" transform="translate(1024 0) scale(-1 1)"/>
+  <!-- the clip: a cream card with a play mark, optically centred -->
+  <rect x="262" y="170" width="500" height="300" rx="44" fill="#fff1e6"/>
+  <path d="M467 236 L614 320 L467 404 Z" fill="#ff7043" stroke="#ff7043" stroke-width="29" stroke-linejoin="round"/>
+  <use href="#claw"/>
+  <use href="#claw" transform="translate(1024 0) scale(-1 1)"/>
+  <!-- shell, drawn over the stalks and legs -->
+  <path d="M292 760 C292 640 392 600 512 600 C632 600 732 640 732 760 C732 800 640 824 512 824 C384 824 292 800 292 760 Z" fill="#ff7043"/>
+  <!-- eyes, looking up at the clip -->
+  <circle cx="450" cy="521" r="13" fill="#2a140c"/>
+  <circle cx="574" cy="521" r="13" fill="#2a140c"/>
+</svg>

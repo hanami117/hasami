@@ -1,0 +1,40 @@
+# `cargo deny check licenses`: every crate in the build must carry a licence compatible with
+# Hasami's GPL-3.0-or-later.
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "GPL-3.0-or-later",   # Hasami itself
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "MPL-2.0",
+]
+
+# `cargo deny check advisories`. The ignores below are reviewed at each release.
+[advisories]
+ignore = [
+    # zbus 5's helper crates were folded into zbus 6; zbus 5 comes with Rune's accessibility
+    # (accesskit_unix, atspi) and moves when Rune does.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant: unmaintained, comes with zbus 5 (Rune's accessibility)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: unmaintained, comes with zbus 5 (Rune's accessibility)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names: unmaintained, comes with zbus 5 (Rune's accessibility)" },
+]
+
+# `cargo deny check sources`: crates.io, and Rune pinned to one commit of its repo.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = ["https://github.com/anomalyco/rune"]

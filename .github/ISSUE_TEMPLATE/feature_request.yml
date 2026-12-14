@@ -1,0 +1,26 @@
+name: Feature request
+description: An idea for Hasami.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The task, not the solution. "I post clips to X and they always come out too big" helps more than "add a button".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How Hasami could help
+      description: Your idea, if you have one. Mockups and examples from other apps are welcome.
+  - type: textarea
+    id: webmgenerator
+    attributes:
+      label: WebmGenerator
+      description: If WebmGenerator did this, how did it work there?
+  - type: markdown
+    attributes:
+      value: |
+        Hasami won't add DRM circumvention, site-specific extractors or decryption: downloads go
+        through yt-dlp as it is.

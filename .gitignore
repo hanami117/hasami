@@ -1,0 +1,16 @@
+/target
+**/*.rs.bk
+*.png.tmp
+.DS_Store
+.idea/
+.vscode/
+CLAUDE.local.md
+/docs/internal/
+/docs/MORNING.md
+/docs/OPEN-SOURCE.md
+/docs/PARITY.md
+/docs/UI-REVIEW.md
+/.ci/
+*.hasami
+*.hasami.bak
+*.log

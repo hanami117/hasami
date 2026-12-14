@@ -1,0 +1,66 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Please don't attach videos you don't have the right to share;
+        a short clip made with `ffmpeg -f lavfi -i testsrc2` is often enough to show the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a 1080p H.264 MP4
+        2. Press G
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Hasami version
+      description: "`hasami --version` or Settings → About."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options:
+        - Linux (Wayland)
+        - Linux (X11)
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution, desktop and graphics card
+      placeholder: Arch Linux, KDE Plasma 6, NVIDIA
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `hsm doctor`
+      description: "Remove personal paths, user names and any private details before sharing."
+      render: text
+  - type: textarea
+    id: media
+    attributes:
+      label: About the video
+      description: "Container, codecs, resolution, HDR or not. `ffprobe -hide_banner FILE` helps (remove file names you'd rather not share)."
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "The end of `~/.local/state/hasami/hasami.log` (on macOS `~/Library/Application Support/Hasami/State/hasami.log`). Start with `HASAMI_LOG=debug` for more detail. Remove private paths, file names and links before sharing."
+      render: text

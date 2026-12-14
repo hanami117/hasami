@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Hasami
+GenericName=Video Clipper
+Comment=Make clips, WebMs and GIFs from any video
+Exec=hasami %F
+Icon=io.github.hanami117.hasami
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=clip;cut;trim;webm;gif;convert;ffmpeg;video;
+MimeType=video/mp4;video/webm;video/matroska;video/x-matroska;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;video/ogg;video/x-flv;image/gif;application/x-hasami-project;
+StartupWMClass=io.github.hanami117.hasami
+StartupNotify=true

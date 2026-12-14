@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["app", "core", "media", "ctl"]
+
+# The one version and licence of every crate (and of the app: About, `--version`).
+[workspace.package]
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/hanami117/hasami"
+readme = "README.md"
+keywords = ["video", "webm", "gif", "ffmpeg", "clip"]
+categories = ["multimedia::video", "command-line-utilities"]
+# Rune is a git dependency, so the crates can't go to crates.io; Hasami ships as an app.
+publish = false
+edition = "2024"
+
+[workspace.dependencies]
+hasami-core = { path = "core" }
+hasami-media = { path = "media" }
+hasami-ctl = { path = "ctl" }
+# Pin Rune's development branch to a tested revision.
+rune = { git = "https://github.com/anomalyco/rune", rev = "f3d04f3f2069d177d04c963b0ba9f6b2065e46eb", features = ["native-file-dialog"] }
+libloading = "0.8"
+
+# Rune is unusably slow unoptimised; optimise dependencies even in dev builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
