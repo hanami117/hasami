@@ -106,10 +106,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="0.1.0" date="2026-12-14" type="development">
+    <release version="0.1.0" date="2026-12-15" type="stable">
       <description>
-        <p>Preview of the first release for Linux x86_64 and macOS on Apple silicon.</p>
+        <p>The first release, for Linux x86_64 and macOS on Apple silicon.</p>
       </description>
+      <url>https://github.com/hanami117/hasami/releases/tag/v0.1.0</url>
     </release>
   </releases>
 </component>
