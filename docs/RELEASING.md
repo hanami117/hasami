@@ -93,7 +93,11 @@ publishing and submitting Arch packages are separate steps.
    (artifact `aur`, with a diff in the run's summary).
 3. **The DMG, on the Mac:** `git checkout v<version>`, then `packaging/macos/release.sh
    v<version>` (add `--dry-run` first to see what it would upload). It builds the DMG from the tag
-   and adds it, its checksums and the complete `SHA256SUMS` to the draft.
+   and adds it, its checksums and the complete `SHA256SUMS` to the draft. If the Linux files were
+   published first (step 4 done by hand with `gh release edit --draft=false --latest`), it adds
+   the DMG to the published release without replacing any file except `SHA256SUMS`, whose
+   published lines it keeps. When the tag's copy of the script is older, run main's copy from
+   outside the checkout (see the comment at the top of the script).
 4. **Publish:** run the workflow by hand (Actions → release → Run workflow) with action
    `publish` and the tag. It checks that the draft has every file and that they match
    `SHA256SUMS`, publishes it and marks it Latest. From then on
