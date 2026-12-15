@@ -2,7 +2,8 @@
 
 ## Status
 
-**0.1.0 is in preparation** for Linux x86_64 and macOS on Apple silicon.
+**0.1.0 is out** for Linux x86_64 (AppImage, AUR `hasami` and `hasami-bin`). The macOS disk
+image follows.
 This table tracks implementation. Package publication is a separate step.
 
 | Stage | What | State |
@@ -13,7 +14,7 @@ This table tracks implementation. Package publication is a separate step.
 | 4 | Encode and presets: size targets for Web, Discord, Telegram, 4chan (limits read live), Archive HEVC / AV1, GIF (gifski), APNG; NVENC and VideoToolbox; the export review; Convert whole and its queue; `hsm batch` | done |
 | 5 | yt-dlp: link cards, quality, sections, Reddit posts to their original media | done (see below for what is left) |
 | 6 | Compose: per-clip speed, volume, fades, crop, turn, burned-in subtitles, soundtracks, sequences with 8 transitions, the grid editor, Make panorama | done (filters and keyframes are left) |
-| 7 | Packaging and release 0.1: AppImage, AUR `hasami` and `hasami-bin`, macOS disk image, update notice, notices | recipes in tree, release pending ([RELEASING.md](RELEASING.md)) |
+| 7 | Packaging and release 0.1: AppImage, AUR `hasami` and `hasami-bin`, macOS disk image, update notice, notices | Linux released 2026-12-15; macOS disk image pending ([RELEASING.md](RELEASING.md)) |
 
 ### Stage 7: packaging and release 0.1
 
@@ -28,7 +29,8 @@ This table tracks implementation. Package publication is a separate step.
 - [x] THIRD_PARTY_NOTICES, About with credits to WebmGenerator and the licences.
 - [x] Lightness budgets measured (below).
 - [ ] Recheck platform limits and test the packaged builds on both supported platforms.
-- [ ] Tag and publish 0.1.0, then verify the public downloads and Arch packages.
+- [x] Tag and publish 0.1.0, then verify the public downloads and Arch packages (Linux).
+- [ ] Add the 0.1.0 macOS disk image to the release.
 
 ## Next
 

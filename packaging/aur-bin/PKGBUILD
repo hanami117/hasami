@@ -54,7 +54,7 @@ _appimage=Hasami-$_rel-x86_64.AppImage
 source=("$_appimage::https://github.com/hanami117/hasami/releases/download/v$_rel/$_appimage")
 noextract=("$_appimage")
 # Keep this line alone: the release workflow rewrites exactly `sha256sums=('...')`.
-sha256sums=('SKIP')
+sha256sums=('6b1fe8a9b7f2589a0464bf8f6ef520d42c71ee549050631a70cc07c7f64c1310')
 
 prepare() {
   # The AppImage's runtime unpacks its own squashfs into squashfs-root/ (no FUSE needed); nothing

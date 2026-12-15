@@ -58,7 +58,7 @@ makedepends=('cargo' 'git' 'pkgconf')
 options=('!lto' '!debug')
 source=("$pkgname-$_rel.tar.gz::https://github.com/hanami117/hasami/releases/download/v$_rel/hasami-$_rel.tar.gz")
 # Keep this line alone: the release workflow rewrites exactly `sha256sums=('...')`.
-sha256sums=('SKIP')
+sha256sums=('83ba81c4b3d3532a2bf743b3f72491d3fd857e78f5fae37b763e87bcdf7d5c91')
 
 prepare() {
   cd "$pkgname-$pkgver"
