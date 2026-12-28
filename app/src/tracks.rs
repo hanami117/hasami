@@ -103,7 +103,7 @@ pub fn pick_subs(s: &mut State, id: u64, p: SubPick) {
 }
 
 fn pick_file(s: &mut State, tx: &mut Tx) {
-    let ask = crate::pick::Ask::files("Pick a subtitle file").filter("Subtitles", &tracks::SUB_EXTS).filter("All files", &["*"]);
+    let ask = crate::pick::Ask::files("Pick a subtitle file").one().filter("Subtitles", &tracks::SUB_EXTS).filter("All files", &["*"]);
     crate::pick::open(s, tx, ask, |s, paths| {
         let (Some(id), Some(p)) = (s.cur, paths.into_iter().next()) else { return };
         if tracks::file_kind(&p).is_none() {

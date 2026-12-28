@@ -93,8 +93,15 @@ folders.
   once, with the same limits as ⌘+wheel. Only here: winit 0.30 reports pinches on macOS and
   iOS alone, so on Linux a touchpad pinch sends nothing (Ctrl+wheel and the keys still zoom).
 - **Drag and drop:** Rune's own (winit's), no Wayland listener.
-- **Open dialogs:** the system panel (through Rune), **one file or folder at a time**. For many
-  files: drag them onto the window, or copy them in the Finder and paste (⌘V).
+- **Open dialogs:** the system panel (through Rune). Open… takes several files (⇧ or ⌘ click);
+  Open Folder… one folder at a time. For several folders: drag them onto the window, or copy
+  them in the Finder and paste (⌘V).
+- **Opening from the Finder** (`main.rs`, `on_open_files`): "Open With", a double-click on a
+  `.hasami` project, files dropped on the Dock icon, `open -a Hasami FILE…`. macOS sends these
+  as Apple Events, which Rune reads; they do what `hasami FILE` does, whether Hasami is running
+  or not. The types are in the app's Info.plist (`packaging/macos/build.sh`): projects belong to
+  Hasami; for videos, sound and GIFs it is only an alternate, so the app that opens them on a
+  double-click stays. Choose Hasami in the Finder's Get Info → Open with to change that.
 - **Notifications:** `osascript`'s `display notification` (title, subtitle, text), without the
   "Open folder" button. macOS may show them as coming from "Script Editor".
 - **Shortcuts:** Rune maps the primary modifier to ⌘, and the UI names keys the Mac way: ⌘ for
@@ -128,8 +135,6 @@ folders.
 
 ## 6. Known not to work yet
 
-- Opening files from the Finder ("Open With", dropping on the Dock icon): macOS sends these as
-  Apple Events, which Hasami doesn't read yet. Use the window, or `hasami FILE` in a terminal.
 - Intel Macs: no build yet.
 - Cookies from browsers for yt-dlp: Safari's need Full Disk Access for the app.
 

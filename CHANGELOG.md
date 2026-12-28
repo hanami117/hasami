@@ -7,11 +7,15 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - macOS: drop a link from a browser on the window, as on Linux.
+- macOS: open files from the Finder. Use "Open With", double-click a `.hasami` project, or drop
+  files on the Dock icon.
+- macOS: pick several files at once in the Open dialog.
 
 ### Changed
 
 - Rune, which draws Hasami, is a month newer. File names in any script your system has a font
   for are shown. Files dropped on a Wayland window now arrive through Rune.
+- The dialogs for a subtitle file and a soundtrack let you pick one file, as they use one.
 
 ### Fixed
 

@@ -1,11 +1,11 @@
-//! Open dialogs that take many files (or folders) at once.
+//! Open dialogs that take many files at once.
 //!
-//! Rune's `Tx::open_file` returns one path. On Linux Hasami asks the XDG desktop portal's
-//! FileChooser itself, with `multiple`, on a thread of its own (zbus's blocking API): the
-//! window never waits, and the answer comes back through `AppHandle::update`. Without a portal
-//! (no session bus, no FileChooser), and on macOS and Windows for now, Rune's dialog opens
-//! instead (NSOpenPanel through rfd on macOS, as a sheet), one file at a time: more files go in
-//! by drag and drop or paste. Headless runs use Rune's (scripted) dialogs.
+//! On Linux Hasami asks the XDG desktop portal's FileChooser itself, on a thread of its own
+//! (zbus's blocking API): the window never waits, the answer comes back through
+//! `AppHandle::update`, and the dialog filters by MIME type. Without a portal (no session bus, no
+//! FileChooser), and on macOS and Windows, Rune's dialog opens instead (NSOpenPanel on macOS, as
+//! a sheet): several files, but one folder at a time; more folders go in by drag and drop or
+//! paste. Headless runs use Rune's (scripted) dialogs.
 
 use std::path::PathBuf;
 #[cfg(target_os = "linux")]
@@ -21,6 +21,8 @@ pub struct Ask {
     pub title: String,
     /// Folders instead of files.
     pub folders: bool,
+    /// More than one may be picked.
+    pub several: bool,
     pub filters: Vec<Filter>,
 }
 
@@ -43,11 +45,17 @@ pub const PROJECT_MIME: &str = "application/x-hasami-project";
 
 impl Ask {
     pub fn files(title: &str) -> Self {
-        Ask { title: title.into(), folders: false, filters: Vec::new() }
+        Ask { title: title.into(), folders: false, several: true, filters: Vec::new() }
     }
 
     pub fn folders(title: &str) -> Self {
-        Ask { title: title.into(), folders: true, filters: Vec::new() }
+        Ask { title: title.into(), folders: true, several: true, filters: Vec::new() }
+    }
+
+    /// Just one: a subtitle file, a soundtrack.
+    pub fn one(mut self) -> Self {
+        self.several = false;
+        self
     }
 
     pub fn filter(mut self, name: &str, ext: &[&str]) -> Self {
@@ -94,7 +102,7 @@ pub fn open(s: &mut State, tx: &mut Tx, ask: Ask, then: Then) {
                 }),
                 Ok(_) => {}
                 Err(portal::Error::Unavailable) => {
-                    hasami_core::log::info("pick: no FileChooser portal; Rune's dialog instead (one file)");
+                    hasami_core::log::info("pick: no FileChooser portal; Rune's dialog instead");
                     app.update(move |_: &mut State, tx| fallback(tx, ask, then));
                 }
                 Err(portal::Error::Other(e)) => {
@@ -116,22 +124,27 @@ pub fn open(s: &mut State, tx: &mut Tx, ask: Ask, then: Then) {
     fallback(tx, ask, then);
 }
 
-/// Rune's dialog: one file or one folder.
+/// Rune's dialog: files, or one folder.
 fn fallback(tx: &mut Tx, ask: Ask, then: Then) {
     let mut options = rune::FileDialogOptions { title: ask.title.clone(), ..Default::default() };
     for f in &ask.filters {
         let ext: Vec<&str> = f.ext.iter().map(String::as_str).collect();
         options = options.filter(f.name.as_str(), &ext);
     }
-    let answer = move |s: &mut State, result: rune::FileDialogResult, tx: &mut Tx| {
+    let answer = move |s: &mut State, result: rune::FileDialogFilesResult, tx: &mut Tx| {
         tx.instant();
         match result {
-            Ok(Some(p)) => then(s, vec![p]),
-            Ok(None) => {}
+            Ok(Some(paths)) if !paths.is_empty() => then(s, paths),
+            Ok(_) => {}
             Err(e) => s.error_toast("No file dialog", format!("{e}. Drop the files on the window, or paste them ({}).", crate::kit::keys("Ctrl+V"))),
         }
     };
-    if ask.folders { tx.open_folder(options, answer) } else { tx.open_file(options, answer) }
+    let one = move |s: &mut State, result: rune::FileDialogResult, tx: &mut Tx| answer(s, result.map(|p| p.map(|p| vec![p])), tx);
+    match (ask.folders, ask.several) {
+        (true, _) => tx.open_folder(options, one),
+        (false, true) => tx.open_files(options, answer),
+        (false, false) => tx.open_file(options, one),
+    }
 }
 
 /// One portal filter: `(sa(us))`, entries of type 0 (a glob) or 1 (a MIME type).
@@ -218,7 +231,7 @@ mod portal {
         let mut responses = request.receive_signal("Response").map_err(err)?;
         let mut options: HashMap<&str, Value> = HashMap::new();
         options.insert("handle_token", Value::from(token.as_str()));
-        options.insert("multiple", Value::from(true));
+        options.insert("multiple", Value::from(ask.several));
         options.insert("modal", Value::from(true));
         if ask.folders {
             options.insert("directory", Value::from(true));
@@ -301,6 +314,28 @@ mod tests {
         }
     }
 
+    /// Asks with `ask` in a window of its own and answers with `paths`: what `then` got, and
+    /// whether the dialog let several be picked.
+    fn answered(ask: Ask, paths: &[&str]) -> (Vec<PathBuf>, bool) {
+        let mut rt = crate::ui::test_runtime(crate::init(), (1200.0, 800.0));
+        rt.update(|_, tx| fallback(tx, ask, |s, paths| s.recent = paths));
+        rt.frame(0.0);
+        let several = rt.file_dialog_multiple();
+        let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+        if several { rt.resolve_file_dialog_files(Some(paths)) } else { rt.resolve_file_dialog(paths.into_iter().next()) }.expect("a dialog is open");
+        // The answer arrives with the next frame.
+        rt.frame(1.0 / 60.0);
+        (rt.state.recent.clone(), several)
+    }
+
+    #[test]
+    fn runes_dialog_gives_every_picked_file() {
+        let videos = || Ask::files("Open videos").filter("Videos", &["mp4"]);
+        assert_eq!(answered(videos(), &["/v/a.mp4", "/v/b.mp4"]), (vec!["/v/a.mp4".into(), "/v/b.mp4".into()], true));
+        assert_eq!(answered(videos().one(), &["/v/a.mp4"]), (vec!["/v/a.mp4".into()], false));
+        assert_eq!(answered(Ask::folders("Open folders"), &["/v"]), (vec!["/v".into()], false));
+    }
+
     #[test]
     fn the_install_registers_the_project_type() {
         let xml = include_str!("../../packaging/io.github.hanami117.hasami.xml");
@@ -308,5 +343,8 @@ mod tests {
         let desktop = include_str!("../../packaging/io.github.hanami117.hasami.desktop");
         assert!(desktop.contains("video/matroska;") && desktop.contains(PROJECT_MIME));
         assert!(include_str!("../../install.sh").contains("update-mime-database"));
+        // The Mac app's own list: projects are Hasami's, videos and sound are only offered.
+        let mac = include_str!("../../packaging/macos/build.sh");
+        assert!(mac.contains(PROJECT_MIME) && mac.contains("<string>public.movie</string>") && mac.contains("<string>public.audio</string>"));
     }
 }

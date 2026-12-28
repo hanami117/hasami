@@ -47,8 +47,8 @@ Left from the stages above, roughly in this order:
 
 Later:
 
-- macOS: open files from the Finder (Apple Events), several files in one Open dialog,
-  notification buttons, an Intel build, a Homebrew cask.
+- macOS: several folders in one Open dialog, notification buttons, an Intel build, a Homebrew
+  cask.
 - Windows: a zip or installer with the tools inside, AMF / QSV encoders.
 - A zero-copy GPU preview (Rune takes dmabufs since `2c23e0a`; mpv has to render to one).
 - VR 360 head tracking, find similar sounds, face-aware crop, screen recording, beat-synced

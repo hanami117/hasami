@@ -169,6 +169,19 @@ $bad"
     done
 } >"$res/BUNDLED.txt"
 
+# What the Finder offers Hasami for ("Open With", the Dock icon). Projects are its own; for videos
+# and sound it is an alternate, so it never becomes the app a double-click opens by itself.
+# Imported: the video types macOS has no name for unless another app brings one.
+imported() { # identifier, description, extensions…
+    local id=$1 name=$2 ext
+    shift 2
+    printf '        <dict>\n            <key>UTTypeIdentifier</key><string>%s</string>\n' "$id"
+    printf '            <key>UTTypeDescription</key><string>%s</string>\n' "$name"
+    printf '            <key>UTTypeConformsTo</key><array><string>public.movie</string></array>\n'
+    printf '            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array>'
+    for ext in "$@"; do printf '<string>%s</string>' "$ext"; done
+    printf '</array></dict>\n        </dict>'
+}
 cat >"$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -184,6 +197,46 @@ cat >"$app/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
     <key>CFBundleVersion</key><string>$build</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Hasami project</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>CFBundleTypeIconFile</key><string>Hasami</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key><array><string>io.github.hanami117.hasami.project</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Video or sound</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.movie</string>
+                <string>public.audio</string>
+                <string>com.compuserve.gif</string>
+            </array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>io.github.hanami117.hasami.project</string>
+            <key>UTTypeDescription</key><string>Hasami project</string>
+            <key>UTTypeConformsTo</key><array><string>public.json</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key><array><string>hasami</string></array>
+                <key>public.mime-type</key><array><string>application/x-hasami-project</string></array>
+            </dict>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+$(imported org.matroska.mkv "Matroska video" mkv)
+$(imported org.xiph.ogv "Ogg video" ogv)
+$(imported public.avchd-mpeg-2-transport-stream "AVCHD video" m2ts mts)
+    </array>
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>NSHighResolutionCapable</key><true/>

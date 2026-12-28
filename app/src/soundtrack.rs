@@ -48,7 +48,7 @@ pub fn get(s: &State, scope: Scope) -> Option<&Soundtrack> {
 /// Opens the file dialog for `scope`'s soundtrack ("Add soundtrack…" / "Change…").
 pub fn pick(s: &mut State, tx: &mut Tx, scope: Scope) {
     *PICKING.lock().unwrap_or_else(|e| e.into_inner()) = Some(scope);
-    let ask = crate::pick::Ask::files("Pick a soundtrack").media("Sound and video", &EXT).filter("All files", &["*"]);
+    let ask = crate::pick::Ask::files("Pick a soundtrack").one().media("Sound and video", &EXT).filter("All files", &["*"]);
     crate::pick::open(s, tx, ask, |s, paths| {
         let scope = PICKING.lock().unwrap_or_else(|e| e.into_inner()).take();
         if let (Some(scope), Some(p)) = (scope, paths.into_iter().next()) {

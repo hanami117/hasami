@@ -112,12 +112,31 @@ fn log_start(safe: bool, s: &hasami_core::settings::Settings, tools: &state::Too
 /// The window's frame. macOS: the traffic lights pinned in the top bar, which keeps clear of
 /// them (`ui::view`).
 fn window(spec: AppSpec<State>) -> App<State> {
-    let app = App::new(spec).chrome(rune::Chrome { traffic_lights: Some(theme::TRAFFIC_LIGHTS), ..rune::Chrome::DEFAULT });
+    let app = App::new(spec).chrome(rune::Chrome { traffic_lights: Some(theme::TRAFFIC_LIGHTS), ..rune::Chrome::DEFAULT }).on_open_files(on_open_files);
     // macOS: Rune's standard Edit (Cut … Select All, keys to text fields first) and Window
     // (Minimize) items; the app's own menus are `ui/menu_bar.rs`.
     #[cfg(target_os = "macos")]
     let app = app.standard_menus();
     app
+}
+
+/// macOS: files opened with Hasami in the Finder ("Open With", a double-click on a project, a
+/// drop on the Dock icon), also the ones that started it. The types it is offered for are in
+/// `packaging/macos/build.sh`. As `hasami FILE` does, after the start-up's own update.
+fn on_open_files(s: &mut State, paths: &[PathBuf], tx: &mut rune::Tx) {
+    tx.instant();
+    open_from_finder(s, paths);
+    if let Some(h) = &s.handle {
+        h.open();
+    }
+}
+
+fn open_from_finder(s: &mut State, paths: &[PathBuf]) {
+    // The project that is open already: only bring the window forward.
+    let paths: Vec<PathBuf> = paths.iter().filter(|p| s.project_path.as_ref() != Some(p)).cloned().collect();
+    if !paths.is_empty() {
+        s.add_paths(&paths);
+    }
 }
 
 fn on_close(s: &mut State, _tx: &mut rune::Tx) {
@@ -224,6 +243,28 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn files_from_the_finder_join_the_library_and_the_open_project_stays() {
+        let root = std::env::temp_dir().join(format!("hasami-finder-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let (a, b, mine) = (root.join("a.mp4"), root.join("b.mp4"), root.join("mine.hasami"));
+        std::fs::write(&a, b"x").unwrap();
+        std::fs::write(&b, b"x").unwrap();
+        let mut s = init();
+        open_from_finder(&mut s, &[a, b]);
+        assert_eq!(s.doc.sources.len(), 2);
+        s.save_project_to(mine.clone());
+        // Changed since: a double-click on the same project must not load the old one over it.
+        s.doc.sources.pop();
+        open_from_finder(&mut s, std::slice::from_ref(&mine));
+        assert_eq!(s.doc.sources.len(), 1);
+        // Another project opens.
+        s.project_path = None;
+        open_from_finder(&mut s, std::slice::from_ref(&mine));
+        assert_eq!((s.doc.sources.len(), s.project_path.as_ref()), (2, Some(&mine)));
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn a_link_on_the_command_line_gets_a_card_not_a_file_path() {
