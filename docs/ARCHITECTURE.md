@@ -86,10 +86,10 @@ embedding, which is why it is broken on Linux today.
 
 **Why not the OpenGL render API?** Rune renders with wgpu. The GL path would need a second
 (EGL) context plus either a readback (no better than SW) or dmabuf export and import into wgpu.
-Rune's `NativeSurface` has zero-copy import only for IOSurface (macOS) and D3D shared textures
-(Windows) today. **Later optimisation:** mpv GL render → EGL dmabuf → a Linux import path in
-Rune's `NativeSurface`, to be raised upstream once SW is measured. SW is the safe first step,
-and the measurements decide whether we ever need more.
+Rune's `NativeSurface` can import without a copy: IOSurface (macOS), D3D shared textures
+(Windows) and, since `2c23e0a`, one-plane dmabufs (Linux, `push_dmabuf`). **Later optimisation:**
+mpv GL render → EGL dmabuf → `push_dmabuf`. SW is the safe first step, and the measurements
+decide whether we ever need more.
 
 ### 3.3 Player model (`media::Player`)
 

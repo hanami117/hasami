@@ -244,7 +244,7 @@ mod portal {
         match status {
             0 => {
                 let uris = results.get("uris").and_then(|v| v.try_clone().ok()).and_then(|v| Vec::<String>::try_from(v).ok()).unwrap_or_default();
-                let (paths, _) = crate::dnd::parse_uri_list(&uris.join("\n"));
+                let (paths, _) = crate::uri_list::parse_uri_list(&uris.join("\n"));
                 Ok(Some(paths))
             }
             1 => Ok(None),

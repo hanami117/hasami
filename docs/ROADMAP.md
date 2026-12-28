@@ -50,7 +50,7 @@ Later:
 - macOS: open files from the Finder (Apple Events), several files in one Open dialog,
   notification buttons, an Intel build, a Homebrew cask.
 - Windows: a zip or installer with the tools inside, AMF / QSV encoders.
-- A zero-copy GPU preview (needs a Rune change).
+- A zero-copy GPU preview (Rune takes dmabufs since `2c23e0a`; mpv has to render to one).
 - VR 360 head tracking, find similar sounds, face-aware crop, screen recording, beat-synced
   cutting.
 
@@ -61,7 +61,7 @@ Release builds. Measured headless unless the row says otherwise. Package sizes a
 
 | Budget | Target | Measured |
 |---|---|---|
-| Stripped binary (no bundled tools) | ≤ 30 MB | 33.1 MB on Linux x86_64 (over budget), 24.3 MB on macOS arm64 |
+| Stripped binary (no bundled tools) | ≤ 30 MB | over budget: 33.1 MB on Linux x86_64 (0.1.0), 34.9 MB on macOS arm64 (Rune `2c23e0a`) |
 | RAM, window with a 1080p preview | ≤ 250 MB | 160–210 MB for the player headless; the window: checked live |
 | CPU at rest (paused, idle) | 0% | headless: no frames drawn at rest |
 | Preview render, 1080p30 | < 25% of one core | 5–7% |

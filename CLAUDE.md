@@ -38,7 +38,7 @@ Discord…), and yt-dlp downloads.
 ## Architecture
 
 - **UI:** Rust + [Rune](https://github.com/anomalyco/rune), pinned to one commit
-  (`f3d04f3f2069d177d04c963b0ba9f6b2065e46eb`).
+  (`2c23e0a197e7024dfa247111e3a484e9d9e5d1bb`).
 - **Crates:** `app` (Rune UI), `core` (no UI: model, undo, graph, encoders, targets, optimiser,
   jobs, yt-dlp, analysis, paths, update check), `media` (libmpv preview + ffmpeg
   frames/waveform), `ctl` (`hsm` protocol and binary).

@@ -4,6 +4,15 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- macOS: drop a link from a browser on the window, as on Linux.
+
+### Changed
+
+- Rune, which draws Hasami, is a month newer. File names in any script your system has a font
+  for are shown. Files dropped on a Wayland window now arrive through Rune.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

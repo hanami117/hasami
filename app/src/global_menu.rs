@@ -10,7 +10,7 @@
 //!   key from the window, so a key still goes through `ui::on_key` once, as without the menu.
 //! - **The window's address**: KWin is told which menu belongs to the window, on Wayland with
 //!   `org_kde_kwin_appmenu` on the window's own `wl_surface` (a second queue on winit's
-//!   connection, as `dnd` does), on X11 with the `_KDE_NET_WM_APPMENU_*` window properties.
+//!   connection), on X11 with the `_KDE_NET_WM_APPMENU_*` window properties.
 //!
 //! **Light:** nothing runs per frame. The model is computed when the panel opens a menu
 //! (`AboutToShow`, posted to the UI thread, which answers at once and draws nothing) and after
@@ -534,6 +534,21 @@ mod wayland {
     wayland_client::delegate_noop!(Wl: OrgKdeKwinAppmenuManager);
     wayland_client::delegate_noop!(Wl: OrgKdeKwinAppmenu);
 
+    /// The `wl_display` a proxy belongs to (libwayland ≥ 1.23), looked up at run time so an
+    /// older libwayland still starts Hasami (without the global menu).
+    fn display_of(surface: *mut std::ffi::c_void) -> Option<*mut std::ffi::c_void> {
+        type GetDisplay = unsafe extern "C" fn(*mut std::ffi::c_void) -> *mut std::ffi::c_void;
+        // SAFETY: libwayland-client is already loaded by winit; this only finds it again.
+        let lib = unsafe { libloading::Library::new("libwayland-client.so.0") }.ok()?;
+        // SAFETY: the symbol has this C signature in wayland-client-core.h.
+        let f: GetDisplay = *unsafe { lib.get::<GetDisplay>(b"wl_proxy_get_display\0") }.ok()?;
+        // Kept loaded for the life of the process (it is anyway: winit uses it).
+        std::mem::forget(lib);
+        // SAFETY: `surface` is winit's live wl_surface proxy.
+        let d = unsafe { f(surface) };
+        (!d.is_null()).then_some(d)
+    }
+
     /// KWin's appmenu manager, on a queue of winit's connection.
     pub struct Appmenu {
         conn: Connection,
@@ -546,7 +561,7 @@ mod wayland {
     impl Appmenu {
         /// From winit's surface: its display, and the manager when the compositor has one.
         pub fn new(surface: usize) -> Result<Self, String> {
-            let display = crate::dnd::display_of(surface as *mut std::ffi::c_void).ok_or("libwayland older than 1.23")?;
+            let display = display_of(surface as *mut std::ffi::c_void).ok_or("libwayland older than 1.23")?;
             // SAFETY: the display is winit's, alive for the whole life of the process.
             let conn = Connection::from_backend(unsafe { Backend::from_foreign_display(display.cast()) });
             Self::on(conn)

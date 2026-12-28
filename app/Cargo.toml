@@ -23,10 +23,10 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSDictionary", "NSObject"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder"] }
 
-# Wayland drops (`dnd`): a wl_data_device on winit's own connection. The same crates and
-# versions winit already builds. The FileChooser portal (`pick`): zbus's blocking API, the
-# zbus version Rune's accessibility already builds. The global menu (`global_menu`): the
-# appmenu protocol (wayland-protocols-plasma) and x11rb, both already built by winit.
+# The FileChooser portal (`pick`): zbus's blocking API, the zbus version Rune's accessibility
+# already builds. The global menu (`global_menu`): the appmenu protocol
+# (wayland-protocols-plasma) on winit's own Wayland connection, and x11rb; the same crates and
+# versions winit already builds.
 [target.'cfg(target_os = "linux")'.dependencies]
 wayland-client = "0.31"
 wayland-backend = { version = "0.3", features = ["client_system"] }

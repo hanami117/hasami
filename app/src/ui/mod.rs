@@ -97,7 +97,13 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         .fill(PAL.bg)
         .on_drop_files(|s: &mut State, paths: &[PathBuf], tx: &mut Tx| {
             tx.instant();
-            dropped(s, paths, &[], None);
+            dropped(s, paths, &[]);
+        })
+        // A link dragged out of a browser (not on X11, where Rune takes only files).
+        .on_drop_text(|s: &mut State, text: &str, tx: &mut Tx| {
+            tx.instant();
+            let (paths, links) = crate::uri_list::parse_uri_list(text);
+            dropped(s, &paths, &links);
         })
         .on_window_focus(|s: &mut State, focused: bool, tx: &mut Tx| {
             tx.instant();
@@ -230,9 +236,8 @@ fn hint(keys: &[&str], what: &str) -> El {
 }
 
 /// Files (and links) dropped on the window, wherever they land: files join the Library, a
-/// link is pasted. Rune's own drops (X11, macOS, Windows) and Hasami's Wayland listener
-/// (`dnd`, which also passes the key path of the element under the pointer) both end here.
-pub fn dropped(s: &mut State, paths: &[PathBuf], links: &[String], _target: Option<&str>) {
+/// link is pasted.
+pub fn dropped(s: &mut State, paths: &[PathBuf], links: &[String]) {
     s.drop_hover = false;
     if !paths.is_empty() {
         s.add_paths(paths);
@@ -1018,8 +1023,21 @@ fn review_key(s: &mut State, ev: &KeyEvent) -> Option<bool> {
     })
 }
 
+/// A window's `Runtime` for tests, made as the app's own window makes it: a bare `Runtime::new`
+/// animates every change, while a window lands what no click or key caused (see `poll`).
+#[cfg(test)]
+pub(crate) fn test_runtime(s: State, size: (f32, f32)) -> rune::Runtime<State> {
+    let spec = rune::AppSpec { poll: Some(poll), on_key: Some(on_key), ..rune::AppSpec::new("Hasami", size, crate::init, view) };
+    let mut rt = rune::App::new(spec).headless_runtime(size, rune::Env { system_dark: true, scale: 1.0 });
+    rt.state = s;
+    rt
+}
+
 /// Before each frame: lands a resting scrub on its exact frame and expires toasts.
 pub fn poll(s: &mut State, t: f64, tx: &mut Tx) -> bool {
+    // What appears by itself (a toast, a tip) keeps its rise and fade: Rune lands a change no
+    // click or key in the window caused unless it is asked to move. An `instant()` still wins.
+    tx.animated();
     if s.scrub.is_some() {
         s.scrub_rest();
     }
@@ -1079,15 +1097,58 @@ mod tests {
         std::fs::write(&b, b"x").unwrap();
         let mut s = state();
         s.drop_hover = true;
-        dropped(&mut s, std::slice::from_ref(&a), &[], Some("root/frame/body/home-scroll/#0/home/drop-zone"));
+        dropped(&mut s, std::slice::from_ref(&a), &[]);
         assert_eq!((s.doc.sources.len(), s.shows_overview(), s.drop_hover, s.batch.rows.len()), (1, false, false, 0));
         let mut s = state();
-        dropped(&mut s, &[a.clone(), b.clone()], &[], None);
+        dropped(&mut s, &[a.clone(), b.clone()], &[]);
         assert_eq!((s.doc.sources.len(), s.shows_overview(), s.batch.rows.len()), (2, true, 0));
         // A folder: its videos.
         let mut s = state();
-        dropped(&mut s, std::slice::from_ref(&dir), &[], None);
+        dropped(&mut s, std::slice::from_ref(&dir), &[]);
         assert_eq!(s.doc.sources.len(), 2);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A link dragged out of a browser gets its card; text with neither a link nor a path says so.
+    #[test]
+    fn a_dropped_link_gets_a_card() {
+        let mut rt = test_runtime(state(), (1440.0, 900.0));
+        rt.frame(0.0);
+        rt.drop_text("https://example.org/v/1", Some((700.0, 450.0)));
+        rt.frame(1.0 / 60.0);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.dl.cards.iter().map(|c| c.url.as_str()).collect::<Vec<_>>(), ["https://example.org/v/1"]);
+        assert!(rt.state.doc.sources.is_empty() && !rt.state.drop_hover);
+        rt.drop_text("just words", Some((700.0, 450.0)));
+        rt.frame(1.0 / 60.0);
+        rt.frame(1.0 / 60.0);
+        assert_eq!((rt.state.dl.cards.len(), rt.state.toasts.last().map(|t| t.title.as_str())), (1, Some("Nothing to open in that drop")));
+    }
+
+    /// What appears by itself rises and fades, in a window as in a bare `Runtime`.
+    #[test]
+    fn a_toast_nobody_clicked_for_fades() {
+        let mut rt = test_runtime(state(), (1440.0, 900.0));
+        rt.frame(0.0);
+        for _ in 0..30 {
+            rt.frame(1.0 / 60.0);
+        }
+        rt.update(|s, _| {
+            s.toast(ToastKind::Ok, "Exported", "");
+        });
+        let key = format!("toast-{}", rt.state.toasts[0].id);
+        let opacity = |rt: &rune::Runtime<State>| rt.elements().into_iter().find(|e| e.key.as_deref() == Some(key.as_str())).map(|e| e.opacity);
+        rt.frame(1.0 / 60.0);
+        rt.frame(1.0 / 60.0);
+        let first = opacity(&rt).expect("the toast is there");
+        assert!(first < 0.9, "it fades in, not at once ({first})");
+        for _ in 0..60 {
+            rt.frame(1.0 / 60.0);
+        }
+        assert!(opacity(&rt).is_some_and(|o| o > 0.99), "then it stays ({:?})", opacity(&rt));
+        rt.update(|s, _| s.toasts[0].until = Some(std::time::Instant::now()));
+        rt.frame(1.0 / 60.0);
+        rt.frame(1.0 / 60.0);
+        assert!(opacity(&rt).is_some_and(|o| o < 1.0), "it fades out, not at once ({:?})", opacity(&rt));
     }
 }

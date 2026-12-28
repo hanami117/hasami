@@ -97,7 +97,7 @@ fn download_dir(s: &State) -> PathBuf {
 pub fn paste(s: &mut State, text: &str) {
     let text = text.trim();
     // Paths, or the `file://` addresses a file manager copies (percent-encoded).
-    let paths: Vec<PathBuf> = crate::dnd::parse_uri_list(text).0.into_iter().filter(|p| p.is_file()).collect();
+    let paths: Vec<PathBuf> = crate::uri_list::parse_uri_list(text).0.into_iter().filter(|p| p.is_file()).collect();
     if !paths.is_empty() {
         s.add_paths(&paths);
         return;
@@ -974,8 +974,8 @@ mod tests {
         let mut s = state();
         paste(&mut s, &files[0].display().to_string());
         paste(&mut s, &format!("file://{}", files[1].display().to_string().replace(' ', "%20")));
-        crate::ui::dropped(&mut s, std::slice::from_ref(&files[2]), &[], None);
-        crate::ui::dropped(&mut s, &[dir.join("folder")], &[], None);
+        crate::ui::dropped(&mut s, std::slice::from_ref(&files[2]), &[]);
+        crate::ui::dropped(&mut s, &[dir.join("folder")], &[]);
         for f in &files {
             assert!(s.doc.source_by_path(f).is_some(), "{}", f.display());
         }
@@ -993,9 +993,9 @@ mod tests {
         assert_eq!(s.dl.cards[0].url, "https://www.instagram.com/reel/C0abc/");
         assert_eq!(s.pane, crate::state::Pane::Sources);
         // The same reel with other tracking: one card.
-        crate::ui::dropped(&mut s, &[], &["https://www.instagram.com/reel/C0abc/?igsh=other".into()], None);
+        crate::ui::dropped(&mut s, &[], &["https://www.instagram.com/reel/C0abc/?igsh=other".into()]);
         assert_eq!(s.dl.cards.len(), 1);
-        crate::ui::dropped(&mut s, &[], &["https://example.org/a".into(), "https://example.org/b".into()], None);
+        crate::ui::dropped(&mut s, &[], &["https://example.org/a".into(), "https://example.org/b".into()]);
         assert_eq!(s.dl.cards.iter().map(|c| c.url.as_str()).collect::<Vec<_>>(), ["https://example.org/a", "https://example.org/b", "https://www.instagram.com/reel/C0abc/"]);
         let before = s.toasts.len();
         paste(&mut s, "nothing here");

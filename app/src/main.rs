@@ -7,7 +7,6 @@ mod analysis;
 mod batch;
 mod ctl;
 mod detail;
-mod dnd;
 mod download;
 mod export;
 #[cfg(target_os = "linux")]
@@ -34,6 +33,7 @@ mod tl;
 mod tracks;
 mod ui;
 mod update;
+mod uri_list;
 mod work;
 
 use std::path::PathBuf;
@@ -172,14 +172,12 @@ fn main() {
     let (s2, l2) = (surface.clone(), live.clone());
     let app = window(spec).init(move || State::new(s2, l2)).on_close(on_close);
     let handle = app.handle();
-    // Drops from other apps on Wayland, which Rune (winit 0.30) doesn't get: see `dnd`.
     // Linux: the menus in Plasma's Global Menu (`global_menu`).
-    let h3 = handle.clone();
-    let app = app.on_window(move |w| {
-        dnd::start(w, h3.clone());
-        #[cfg(target_os = "linux")]
-        global_menu::start(w, h3.clone());
-    });
+    #[cfg(target_os = "linux")]
+    let app = {
+        let h3 = handle.clone();
+        app.on_window(move |w| global_menu::start(w, h3.clone()))
+    };
     let settings = hasami_core::settings::Settings::load();
     hasami_core::speed::set(settings.speed);
     hasami_core::cache::set_limit_mb(settings.cache_limit_mb);

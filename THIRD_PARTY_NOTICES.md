@@ -241,25 +241,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Rust crates
 
-440 crates, checked with `cargo deny check licenses` (`deny.toml`).
+480 crates, checked with `cargo deny check licenses` (`deny.toml`).
 
 | Licence expression | Crates |
 |---|---|
-| MIT OR Apache-2.0 | 179 |
-| MIT | 105 |
-| Apache-2.0 OR MIT | 50 |
+| MIT OR Apache-2.0 | 195 |
+| MIT | 109 |
+| Apache-2.0 OR MIT | 49 |
 | Unicode-3.0 | 22 |
-| Zlib OR Apache-2.0 OR MIT | 14 |
-| MIT/Apache-2.0 | 11 |
-| MPL-2.0 | 8 |
-| Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 7 |
-| MIT OR Apache-2.0 OR Zlib | 5 |
-| Apache-2.0 | 4 |
+| MPL-2.0 | 15 |
+| Zlib OR Apache-2.0 OR MIT | 15 |
+| MIT/Apache-2.0 | 13 |
+| Apache-2.0 | 10 |
+| Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 6 |
+| MIT OR Apache-2.0 OR Zlib | 6 |
+| BSD-3-Clause | 5 |
+| Apache-2.0/MIT | 4 |
 | Unlicense OR MIT | 4 |
 | Zlib | 4 |
-| Apache-2.0/MIT | 3 |
 | BSD-2-Clause OR Apache-2.0 OR MIT | 2 |
-| BSD-3-Clause | 2 |
 | BSD-3-Clause OR Apache-2.0 | 2 |
 | BSD-3-Clause OR MIT OR Apache-2.0 | 2 |
 | BSL-1.0 | 2 |
@@ -270,6 +270,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 | (MIT OR Apache-2.0) AND Unicode-3.0 | 1 |
 | 0BSD OR MIT OR Apache-2.0 | 1 |
 | Apache-2.0 AND MIT | 1 |
+| Apache-2.0 WITH LLVM-exception | 1 |
 | BSD-2-Clause | 1 |
 | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception | 1 |
 | CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
@@ -281,7 +282,10 @@ in its repository).
 
 | Crate | Version | Licence |
 |---|---|---|
+| ab_glyph | 0.2.33 | Apache-2.0 |
+| ab_glyph_rasterizer | 0.1.10 | Apache-2.0 |
 | accesskit | 0.25.2 | MIT OR Apache-2.0 |
+| accesskit_android | 0.9.1 | MIT OR Apache-2.0 |
 | accesskit_atspi_common | 0.21.1 | MIT OR Apache-2.0 |
 | accesskit_consumer | 0.39.2 | MIT OR Apache-2.0 |
 | accesskit_macos | 0.27.2 | MIT OR Apache-2.0 |
@@ -293,9 +297,10 @@ in its repository).
 | android-activity | 0.6.1 | MIT OR Apache-2.0 |
 | android-properties | 0.2.2 | MIT |
 | android_system_properties | 0.1.6 | MIT OR Apache-2.0 |
+| ar_archive_writer | 0.5.5 | Apache-2.0 WITH LLVM-exception |
 | arboard | 3.7.0 | MIT OR Apache-2.0 |
 | arrayref | 0.3.9 | BSD-2-Clause |
-| arrayvec | 0.7.8 | MIT OR Apache-2.0 |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 |
 | as-raw-xcb-connection | 1.0.1 | MIT OR Apache-2.0 |
 | ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 |
@@ -313,7 +318,6 @@ in its repository).
 | atspi-common | 0.13.0 | Apache-2.0 OR MIT |
 | atspi-proxies | 0.13.0 | Apache-2.0 OR MIT |
 | autocfg | 1.5.1 | Apache-2.0 OR MIT |
-| base64 | 0.22.1 | MIT OR Apache-2.0 |
 | bit-set | 0.10.0 | Apache-2.0 OR MIT |
 | bit-vec | 0.9.1 | Apache-2.0 OR MIT |
 | bitflags | 1.3.2 | MIT/Apache-2.0 |
@@ -330,10 +334,12 @@ in its repository).
 | calloop | 0.13.0 | MIT |
 | calloop-wayland-source | 0.3.0 | MIT |
 | cc | 1.11.2 | MIT OR Apache-2.0 |
+| cesu8 | 1.1.0 | Apache-2.0/MIT |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
 | cfg_aliases | 0.2.2 | MIT |
 | clipboard-win | 5.4.3 | BSL-1.0 |
 | codespan-reporting | 0.13.1 | Apache-2.0 |
+| color_quant | 1.1.0 | MIT |
 | combine | 4.6.9 | MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT |
 | console_error_panic_hook | 0.1.7 | Apache-2.0/MIT |
@@ -366,6 +372,7 @@ in its repository).
 | euclid | 0.22.14 | MIT OR Apache-2.0 |
 | event-listener | 5.4.2 | Apache-2.0 OR MIT |
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT |
+| extended | 0.1.0 | MIT |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT |
 | fax | 0.2.7 | MIT |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
@@ -389,6 +396,10 @@ in its repository).
 | gethostname | 1.1.0 | Apache-2.0 |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | getrandom | 0.4.3 | MIT OR Apache-2.0 |
+| gif | 0.14.2 | MIT OR Apache-2.0 |
+| gl_generator | 0.14.0 | Apache-2.0 |
+| glow | 0.17.0 | MIT OR Apache-2.0 OR Zlib |
+| glutin_wgl_sys | 0.6.1 | Apache-2.0 |
 | gpu-allocator | 0.28.0 | MIT OR Apache-2.0 |
 | half | 2.7.1 | MIT OR Apache-2.0 |
 | harfrust | 0.12.0 | MIT |
@@ -409,17 +420,22 @@ in its repository).
 | icu_segmenter | 2.4.0 | Unicode-3.0 |
 | icu_segmenter_data | 2.4.0 | Unicode-3.0 |
 | image | 0.25.10 | MIT OR Apache-2.0 |
-| imagesize | 0.13.0 | MIT |
+| image-webp | 0.2.5 | MIT OR Apache-2.0 |
+| imagesize | 0.15.0 | MIT |
 | indexmap | 2.14.2 | Apache-2.0 OR MIT |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
+| jni | 0.21.1 | MIT/Apache-2.0 |
 | jni | 0.22.4 | MIT OR Apache-2.0 |
 | jni-macros | 0.22.4 | MIT OR Apache-2.0 |
 | jni-sys | 0.3.1 | MIT OR Apache-2.0 |
 | jni-sys | 0.4.1 | MIT OR Apache-2.0 |
 | jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 |
 | jobserver | 0.1.35 | MIT OR Apache-2.0 |
+| jpeg-decoder | 0.3.2 | MIT OR Apache-2.0 |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 |
-| kurbo | 0.11.3 | Apache-2.0 OR MIT |
+| khronos-egl | 6.0.0 | MIT/Apache-2.0 |
+| khronos_api | 3.1.0 | Apache-2.0 |
+| kurbo | 0.13.2 | Apache-2.0 OR MIT |
 | lazy_static | 1.5.1 | MIT OR Apache-2.0 |
 | libc | 0.2.191 | MIT OR Apache-2.0 |
 | libloading | 0.8.9 | ISC |
@@ -437,10 +453,9 @@ in its repository).
 | memoffset | 0.9.1 | MIT |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
-| mio | 1.2.5 | MIT |
 | moxcms | 0.8.1 | BSD-3-Clause OR Apache-2.0 |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT |
-| naga | 30.0.2 | MIT OR Apache-2.0 |
+| naga | 30.0.1 | MIT OR Apache-2.0 |
 | naga-types | 30.0.2 | MIT OR Apache-2.0 |
 | ndk | 0.9.0 | MIT OR Apache-2.0 |
 | ndk-context | 0.1.1 | MIT OR Apache-2.0 |
@@ -467,6 +482,7 @@ in its repository).
 | objc2-core-image | 0.2.2 | MIT |
 | objc2-core-location | 0.2.2 | MIT |
 | objc2-core-media | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
+| objc2-core-text | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-core-video | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-encode | 4.1.0 | MIT |
 | objc2-foundation | 0.2.2 | MIT |
@@ -481,12 +497,14 @@ in its repository).
 | objc2-ui-kit | 0.2.2 | MIT |
 | objc2-uniform-type-identifiers | 0.2.2 | MIT |
 | objc2-user-notifications | 0.2.2 | MIT |
+| object | 0.39.1 | Apache-2.0 OR MIT |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 |
 | opuscule | 0.2.2 | MPL-2.0 |
 | orbclient | 0.3.55 | MIT |
 | ordered-float | 5.5.1 | MIT |
 | ordered-stream | 0.2.0 | MIT OR Apache-2.0 |
 | os_pipe | 1.2.3 | MIT |
+| owned_ttf_parser | 0.25.3 | Apache-2.0 |
 | parking | 2.2.1 | Apache-2.0 OR MIT |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 |
@@ -508,10 +526,10 @@ in its repository).
 | piper | 0.2.5 | MIT OR Apache-2.0 |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 |
 | plain | 0.2.3 | MIT/Apache-2.0 |
-| png | 0.17.16 | MIT OR Apache-2.0 |
 | png | 0.18.1 | MIT OR Apache-2.0 |
 | polling | 3.11.0 | Apache-2.0 OR MIT |
 | pollster | 1.0.1 | Apache-2.0/MIT |
+| polycool | 0.4.0 | MIT OR Apache-2.0 |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT |
 | portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT |
 | potential_utf | 0.1.6 | Unicode-3.0 |
@@ -520,6 +538,7 @@ in its repository).
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 |
 | profiling | 1.0.18 | MIT OR Apache-2.0 |
+| psm | 0.1.32 | MIT OR Apache-2.0 |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 |
 | quick-error | 2.0.1 | MIT/Apache-2.0 |
 | quick-xml | 0.41.0 | MIT |
@@ -534,14 +553,23 @@ in its repository).
 | redox_syscall | 0.5.18 | MIT |
 | redox_syscall | 0.9.5 | MIT |
 | renderdoc-sys | 1.1.0 | MIT OR Apache-2.0 |
-| resvg | 0.45.1 | Apache-2.0 OR MIT |
+| resvg | 0.50.0 | Apache-2.0 OR MIT |
 | rfd | 0.17.2 | MIT |
 | rgb | 0.8.53 | MIT |
-| roxmltree | 0.20.0 | MIT OR Apache-2.0 |
+| roxmltree | 0.21.3 | MIT OR Apache-2.0 |
 | rune | 0.0.1 | MIT |
+| rune-core | 0.0.1 | MIT |
+| rune-edit | 0.0.1 | MIT |
+| rune-gpu | 0.0.1 | MIT |
+| rune-image | 0.0.1 | MIT |
+| rune-justify | 0.1.0 | MIT |
+| rune-media | 0.0.1 | MIT |
 | rune-motion | 0.1.0 | MIT |
+| rune-spell | 0.0.1 | MIT |
 | rune-staging | 0.0.1 | MIT |
 | rune-taffy | 0.0.1 | MIT |
+| rune-text | 0.0.1 | MIT |
+| rune-tiny-skia-path | 0.11.4 | BSD-3-Clause |
 | rustc-demangle | 0.1.28 | MIT/Apache-2.0 |
 | rustc-hash | 1.1.0 | Apache-2.0/MIT |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
@@ -571,22 +599,28 @@ in its repository).
 | skrifa | 0.44.0 | MIT OR Apache-2.0 |
 | slab | 0.4.12 | MIT |
 | slotmap | 1.1.1 | Zlib |
-| smallvec | 1.16.5 | MIT OR Apache-2.0 |
+| smallvec | 1.16.7 | MIT OR Apache-2.0 |
 | smithay-client-toolkit | 0.19.2 | MIT |
 | smol_str | 0.2.2 | MIT OR Apache-2.0 |
-| socket2 | 0.6.5 | MIT OR Apache-2.0 |
+| spellbook | 0.4.2 | MPL-2.0 |
 | spirv | 0.4.0+sdk-1.4.341.0 | Apache-2.0 |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 |
+| stacker | 0.1.25 | MIT OR Apache-2.0 |
 | static_assertions | 1.1.0 | MIT OR Apache-2.0 |
 | strength_reduce | 0.2.4 | MIT OR Apache-2.0 |
 | strict-num | 0.1.1 | MIT |
-| svgtypes | 0.15.3 | Apache-2.0 OR MIT |
-| swash | 0.2.10 | Apache-2.0 OR MIT |
+| svgtypes | 0.16.2 | Apache-2.0 OR MIT |
 | symphonia | 0.5.5 | MPL-2.0 |
+| symphonia-bundle-flac | 0.5.5 | MPL-2.0 |
+| symphonia-bundle-mp3 | 0.5.5 | MPL-2.0 |
+| symphonia-codec-aac | 0.5.5 | MPL-2.0 |
+| symphonia-codec-pcm | 0.5.5 | MPL-2.0 |
 | symphonia-codec-vorbis | 0.5.5 | MPL-2.0 |
 | symphonia-core | 0.5.5 | MPL-2.0 |
+| symphonia-format-isomp4 | 0.5.5 | MPL-2.0 |
 | symphonia-format-mkv | 0.5.5 | MPL-2.0 |
 | symphonia-format-ogg | 0.5.5 | MPL-2.0 |
+| symphonia-format-riff | 0.5.5 | MPL-2.0 |
 | symphonia-metadata | 0.5.5 | MPL-2.0 |
 | symphonia-utils-xiph | 0.5.5 | MPL-2.0 |
 | syn | 2.0.119 | MIT OR Apache-2.0 |
@@ -601,10 +635,11 @@ in its repository).
 | thiserror-impl | 2.0.21 | MIT OR Apache-2.0 |
 | tiff | 0.11.3 | MIT |
 | tiny-skia | 0.11.4 | BSD-3-Clause |
+| tiny-skia | 0.12.0 | BSD-3-Clause |
 | tiny-skia-path | 0.11.4 | BSD-3-Clause |
+| tiny-skia-path | 0.12.0 | BSD-3-Clause |
 | tinystr | 0.8.5 | Unicode-3.0 |
 | tokio | 1.54.1 | MIT |
-| tokio-macros | 2.7.2 | MIT |
 | toml | 0.8.23 | MIT OR Apache-2.0 |
 | toml_datetime | 0.6.11 | MIT OR Apache-2.0 |
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 |
@@ -617,17 +652,17 @@ in its repository).
 | tracing-core | 0.1.36 | MIT |
 | transpose | 0.2.3 | MIT OR Apache-2.0 |
 | tree_magic_mini | 3.2.2 | MIT |
+| ttf-parser | 0.25.1 | MIT OR Apache-2.0 |
 | uds_windows | 1.2.1 | MIT |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 |
 | unicode-width | 0.2.3 | MIT OR Apache-2.0 |
-| usvg | 0.45.1 | Apache-2.0 OR MIT |
+| usvg | 0.50.0 | Apache-2.0 OR MIT |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT |
 | utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | uuid | 1.29.2 | Apache-2.0 OR MIT |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
 | walkdir | 2.5.0 | Unlicense/MIT |
-| wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 |
 | wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 |
@@ -649,8 +684,9 @@ in its repository).
 | wgpu | 30.0.2 | MIT OR Apache-2.0 |
 | wgpu-core | 30.0.2 | MIT OR Apache-2.0 |
 | wgpu-core-deps-apple | 30.0.2 | MIT OR Apache-2.0 |
+| wgpu-core-deps-emscripten | 30.0.2 | MIT OR Apache-2.0 |
 | wgpu-core-deps-windows-linux-android | 30.0.2 | MIT OR Apache-2.0 |
-| wgpu-hal | 30.0.2 | MIT OR Apache-2.0 |
+| wgpu-hal | 30.0.1 | MIT OR Apache-2.0 |
 | wgpu-naga-bridge | 30.0.2 | MIT OR Apache-2.0 |
 | wgpu-types | 30.0.2 | MIT OR Apache-2.0 |
 | winapi-util | 0.1.11 | Unlicense OR MIT |
@@ -662,20 +698,30 @@ in its repository).
 | windows-interface | 0.59.3 | MIT OR Apache-2.0 |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | windows-numerics | 0.3.1 | MIT OR Apache-2.0 |
+| windows-registry | 0.6.1 | MIT OR Apache-2.0 |
 | windows-result | 0.4.1 | MIT OR Apache-2.0 |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 |
+| windows-sys | 0.45.0 | MIT OR Apache-2.0 |
 | windows-sys | 0.52.0 | MIT OR Apache-2.0 |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 |
+| windows-targets | 0.42.2 | MIT OR Apache-2.0 |
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 |
+| windows_aarch64_gnullvm | 0.42.2 | MIT OR Apache-2.0 |
 | windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 |
+| windows_aarch64_msvc | 0.42.2 | MIT OR Apache-2.0 |
 | windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 |
+| windows_i686_gnu | 0.42.2 | MIT OR Apache-2.0 |
 | windows_i686_gnu | 0.52.6 | MIT OR Apache-2.0 |
 | windows_i686_gnullvm | 0.52.6 | MIT OR Apache-2.0 |
+| windows_i686_msvc | 0.42.2 | MIT OR Apache-2.0 |
 | windows_i686_msvc | 0.52.6 | MIT OR Apache-2.0 |
+| windows_x86_64_gnu | 0.42.2 | MIT OR Apache-2.0 |
 | windows_x86_64_gnu | 0.52.6 | MIT OR Apache-2.0 |
+| windows_x86_64_gnullvm | 0.42.2 | MIT OR Apache-2.0 |
 | windows_x86_64_gnullvm | 0.52.6 | MIT OR Apache-2.0 |
+| windows_x86_64_msvc | 0.42.2 | MIT OR Apache-2.0 |
 | windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 |
 | winit | 0.30.13 | Apache-2.0 |
 | winnow | 0.7.15 | MIT |
@@ -687,21 +733,17 @@ in its repository).
 | x11rb | 0.13.2 | MIT OR Apache-2.0 |
 | x11rb-protocol | 0.13.2 | MIT OR Apache-2.0 |
 | xcursor | 0.3.11 | MIT |
-| xkbcommon | 0.9.0 | MIT |
 | xkbcommon-dl | 0.4.2 | MIT |
 | xkeysym | 0.2.1 | MIT OR Apache-2.0 OR Zlib |
-| xmlwriter | 0.1.0 | MIT |
-| yazi | 0.2.2 | Apache-2.0 OR MIT |
+| xml-rs | 0.8.29 | MIT |
+| yeslogic-fontconfig-sys | 6.0.2 | MIT |
 | yoke | 0.8.4 | Unicode-3.0 |
 | yoke-derive | 0.8.4 | Unicode-3.0 |
 | zbus | 5.19.0 | MIT |
-| zbus | 6.3.0 | MIT |
 | zbus-lockstep | 0.5.2 | MIT |
 | zbus-lockstep-macros | 0.5.2 | MIT |
 | zbus_macros | 5.19.0 | MIT |
-| zbus_macros | 6.3.0 | MIT |
 | zbus_names | 4.3.5 | MIT |
-| zbus_utils | 6.1.0 | MIT |
 | zbus_xml | 5.2.1 | MIT |
 | zcheapstr | 1.2.0 | MIT |
 | zeno | 0.3.3 | Apache-2.0 OR MIT |
@@ -715,7 +757,6 @@ in its repository).
 | zerovec-derive | 0.11.7 | Unicode-3.0 |
 | zlib-rs | 0.6.8 | Zlib |
 | zmij | 1.0.23 | MIT |
-| zruntime | 0.2.3 | MIT |
 | zune-core | 0.5.3 | MIT OR Apache-2.0 OR Zlib |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib |
 | zvariant | 5.15.1 | MIT |
