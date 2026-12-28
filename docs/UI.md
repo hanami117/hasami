@@ -44,7 +44,8 @@ encoders, the size logic and the output folder.
   videos…, Folder…, and a link field ("or paste a link"). No Convert vs Clip choice.
 - **The last session** is a card above the drop zone: "Resume: 3 videos, 5 clips · 2 hours
   ago", **Resume** and **New session**. Adding anything starts fresh and keeps that session
-  under Recent. Settings → On start: Ask, Always resume, New session.
+  under Recent. Settings → On start: Ask, Always resume, New session. Opening a project over
+  work that isn't saved keeps that work under Recent too.
 - **Link cards** top the Library the moment a link arrives ("Reading link…"). A failure says
   why in plain words, with yt-dlp's line under it, and offers what can help: **Try with
   <browser> cookies**, **Try again**, **Open in browser**. Scenes: `empty-resume`,

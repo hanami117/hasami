@@ -1232,15 +1232,45 @@ impl State {
             Ok(file) => {
                 hasami_core::log::info(format!("the last session is kept as {}", file.display()));
                 let _ = std::fs::remove_file(r.dir.join("current.hasami"));
-                if !no_user_files() {
-                    hasami_core::recent::push(&file);
-                }
-                self.recent = hasami_core::recent::pushed(std::mem::take(&mut self.recent), &file);
+                self.note_recent(&file);
                 self.toast(ToastKind::Info, "New session", "The last one is kept under Recent on the first screen.");
             }
             Err(e) => {
                 hasami_core::log::error(format!("the last session was not set aside: {e}"));
                 self.error_toast("The last session could not be kept in Recent", format!("{e}. A copy is in previous.hasami in the autosave folder."));
+            }
+        }
+    }
+
+    fn note_recent(&mut self, file: &Path) {
+        if !no_user_files() {
+            hasami_core::recent::push(file);
+        }
+        self.recent = hasami_core::recent::pushed(std::mem::take(&mut self.recent), file);
+    }
+
+    /// A project is about to replace what is open: work that is in no file of the user's (never
+    /// saved, or changed since) is set aside like a waiting session, under the autosave folder
+    /// `dir`. False when it could not be kept: don't replace it.
+    fn keep_unsaved(&mut self, dir: &Path) -> bool {
+        if self.doc.sources.is_empty() || (self.project_path.is_some() && !self.dirty) {
+            return true;
+        }
+        self.doc.view = self.view_now();
+        if hasami_core::session::kept(dir, &self.doc).is_some() {
+            return true;
+        }
+        match hasami_core::session::set_aside(dir, &self.doc) {
+            Ok(file) => {
+                hasami_core::log::info(format!("the unsaved work is kept as {}", file.display()));
+                self.note_recent(&file);
+                self.toast(ToastKind::Info, "Your unsaved work is kept", "It is under Recent on the first screen.");
+                true
+            }
+            Err(e) => {
+                hasami_core::log::error(format!("the unsaved work was not set aside: {e}"));
+                self.error_toast("The project was not opened", format!("What is open now is not saved, and could not be kept: {e}. Save it first."));
+                false
             }
         }
     }
@@ -1305,6 +1335,10 @@ impl State {
         match Project::load(&path) {
             Ok(doc) => {
                 self.leave_resume();
+                let autosave = project::autosave_path();
+                if !no_user_files() && !self.keep_unsaved(autosave.parent().unwrap_or(Path::new("."))) {
+                    return;
+                }
                 hasami_core::log::info(format!("opened the project {}", path.display()));
                 if !no_user_files() {
                     hasami_core::recent::push(&path);
@@ -2572,6 +2606,35 @@ mod tests {
             assert!(s.project_path.is_none() && s.doc.sources.len() == 1, "{tag}");
             std::fs::remove_dir_all(root).unwrap();
         }
+    }
+
+    #[test]
+    fn a_project_opening_over_unsaved_work_keeps_it_once() {
+        let (root, dir) = saved_session("over");
+        let mut s = fresh_state();
+        // Nothing open: nothing to keep.
+        assert!(s.keep_unsaved(&dir));
+        assert_eq!(set_aside_files(&dir), 0);
+        // Never saved: kept, and listed in Recent. Kept already: not again.
+        s.doc.add_source(root.join("a.mp4"));
+        assert!(s.keep_unsaved(&dir) && s.keep_unsaved(&dir));
+        assert_eq!(set_aside_files(&dir), 1);
+        assert_eq!(Project::load(&s.recent[0]).unwrap().sources[0].path, root.join("a.mp4"));
+        // A saved project: only what changed since.
+        s.project_path = Some(root.join("mine.hasami"));
+        s.doc.add_source(root.join("b.mp4"));
+        s.dirty = false;
+        assert!(s.keep_unsaved(&dir));
+        assert_eq!(set_aside_files(&dir), 1);
+        s.dirty = true;
+        assert!(s.keep_unsaved(&dir));
+        assert_eq!(set_aside_files(&dir), 2);
+        // It can't be written: the caller must not go on.
+        let file = root.join("not-a-folder");
+        std::fs::write(&file, b"x").unwrap();
+        s.doc.add_source(root.join("c.mp4"));
+        assert!(!s.keep_unsaved(&file));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
