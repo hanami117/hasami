@@ -8,7 +8,8 @@
 //! (`App::standard_menus`: Cut, Copy, Paste, Select All, Minimize) and winit's app menu
 //! (Services, Hide, Quit) stay; `menu_bar_mac.rs` tidies them with AppKit: one About,
 //! "Hasami" titles, the app's own Undo and Redo first in Edit instead of the standard ones,
-//! no Window › Close (⌘W closes the clip here), Open Recent and Enter Full Screen.
+//! no Window › Close (⌘W closes the clip here), Open Recent and Enter Full Screen. Rune's Window
+//! menu has its own Zoom, so the model's Window items are for Linux's global menu only.
 //!
 //! **One path per key press**: every item is `keys_first`, so its key goes
 //! through `ui::on_key` (or the focused text field) exactly as without the menu, and the item
@@ -37,7 +38,7 @@ pub enum Menu {
     Clip,
     Find,
     View,
-    /// Rune's Window menu (Minimize); Zoom is added.
+    /// The Window menu. On the Mac it is all Rune's (Minimize, Zoom, Bring All to Front).
     Window,
     Help,
 }
@@ -335,7 +336,8 @@ mod mac {
             return;
         }
         let Some(handle) = s.handle.as_ref() else { return };
-        let model = super::model(s);
+        let mut model = super::model(s);
+        model.retain(|e| e.menu != super::Menu::Window);
         let changed = LAST.with(|l| {
             let mut l = l.borrow_mut();
             if l.as_ref() == Some(&model) {
@@ -351,6 +353,8 @@ mod mac {
             for e in handle.take_menu_errors() {
                 hasami_core::log::warn(format!("menu bar: {e}"));
             }
+            // Rune puts the items in after this frame: one more frame tidies them.
+            handle.update(|_, _| {});
         }
         crate::menu_bar_mac::tidy(handle, &s.recent);
     }
