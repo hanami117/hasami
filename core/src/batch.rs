@@ -461,6 +461,7 @@ impl Runner {
 
     /// A worker: takes items until the queue is empty (or there are more workers than wanted).
     fn work(self) {
+        let _awake = crate::awake::hold("Hasami is converting");
         loop {
             let next = {
                 let mut g = self.inner.0.lock().unwrap();

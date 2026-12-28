@@ -16,3 +16,8 @@ serde_json = "1"
 toml = "0.8"
 libc = "0.2"
 rustfft = "6.4"
+
+# Keeping the Mac awake during exports (`awake`): the objc2 0.6 stack Rune already builds.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSObject", "NSProcessInfo", "NSString"] }

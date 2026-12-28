@@ -1030,6 +1030,7 @@ fn export(spec: &ExportSpec, tools: &Tools, cancel: &AtomicBool, emit: &dyn Fn(J
     if let Some(c) = spec.clips.iter().find(|c| c.out_len() <= 0.0) {
         return Err(failed(format!("A clip of {} has no length", c.source.display()), ""));
     }
+    let _awake = crate::awake::hold("Hasami is exporting");
     let id = unique_id();
     let probe = spec.out_dir.join(format!(".hasami-{id}.test"));
     std::fs::create_dir_all(&spec.out_dir)

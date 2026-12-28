@@ -102,6 +102,10 @@ folders.
   or not. The types are in the app's Info.plist (`packaging/macos/build.sh`): projects belong to
   Hasami; for videos, sound and GIFs it is only an alternate, so the app that opens them on a
   double-click stays. Choose Hasami in the Finder's Get Info → Open with to change that.
+- **Awake while exporting** (`core/src/awake.rs`): during an export and while the convert queue
+  runs, the Mac doesn't go to sleep by itself, and macOS doesn't slow Hasami down in the
+  background. The screen may still turn off. Closing the lid still sleeps, and so does the Apple
+  menu's Sleep. `pmset -g assertions` lists it as "Hasami is exporting". `hsm batch` does the same.
 - **Notifications:** `osascript`'s `display notification` (title, subtitle, text), without the
   "Open folder" button. macOS may show them as coming from "Script Editor".
 - **Shortcuts:** Rune maps the primary modifier to ⌘, and the UI names keys the Mac way: ⌘ for

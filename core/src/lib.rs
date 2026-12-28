@@ -2,6 +2,7 @@
 //! (presets), the ffmpeg command builder, the size optimiser, the export jobs, yt-dlp and
 //! Reddit links.
 
+pub mod awake;
 pub mod batch;
 pub mod cache;
 pub mod duration;

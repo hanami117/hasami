@@ -10,6 +10,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - macOS: open files from the Finder. Use "Open With", double-click a `.hasami` project, or drop
   files on the Dock icon.
 - macOS: pick several files at once in the Open dialog.
+- macOS: the Mac stays awake while Hasami exports or converts. The screen may still turn off.
 
 ### Changed
 
